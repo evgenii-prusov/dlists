@@ -1,0 +1,37 @@
+services:
+  app:
+    build:
+      context: .
+    image: ghcr.io/evgenii-prusov/dlists:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DLISTS_DB_PATH: /data/dlists.sqlite
+      DLISTS_SESSION_DIR: /data/sessions
+      DLISTS_SECURE_COOKIES: "1"
+      # Requests arrive from dinfra's Caddy, not from users. Trust its
+      # X-Forwarded-For so the auth rate limit counts per user IP rather than
+      # giving everyone Caddy's one bucket. Safe because no ports are
+      # published: only containers on the "web" network can reach the app.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - dlists-data:/data
+    expose:
+      - "8000"
+    networks:
+      web:
+        aliases:
+          - dlists-app
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+networks:
+  web:
+    external: true
+
+volumes:
+  dlists-data:
