@@ -24,9 +24,7 @@ async def reset_password(email: str, new_password: str) -> bool:
     """Update `email`'s password hash. Returns False if no such user exists."""
     email = email.strip().lower()
     async with db.session_factory() as session:
-        user = (
-            await session.execute(select(User).where(User.email == email))
-        ).scalar_one_or_none()
+        user = (await session.execute(select(User).where(User.email == email))).scalar_one_or_none()
         if user is None:
             return False
         user.password_hash = hash_password(new_password)
