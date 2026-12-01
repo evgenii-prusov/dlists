@@ -150,7 +150,9 @@ session_auth = SessionAuth[User, ServerSideSessionBackend](
         samesite="lax",
         secure=os.environ.get("DLISTS_SECURE_COOKIES") == "1",
     ),
-    # Everything outside /api (static files, SPA fallback routes, /schema) is public;
-    # signup/login/health opt out per-handler via exclude_from_auth.
-    exclude=["^/(?!api(?:/|$))"],
+    # Public: the OpenAPI docs here, the built frontend via exclude_from_auth on its
+    # static router (app.main), and signup/login/health per handler. A path regex for
+    # "everything outside /api" would also match "/", which Litestar flags as
+    # disabling the middleware on every route (dlists-bf5.15).
+    exclude=["^/schema(?:/|$)"],
 )
