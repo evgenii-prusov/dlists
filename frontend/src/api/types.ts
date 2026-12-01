@@ -64,3 +64,13 @@ export interface ShoppingTrip {
   finished_at: string | null
   closed_by: 'user' | 'auto' | null
 }
+
+export interface Household {
+  trip_idle_hours: 1 | 2 | 3
+  members: { id: number; is_you: boolean }[]
+}
+
+export interface MePayload {
+  ui_language?: ItemLanguage
+  item_language?: ItemLanguage
+}

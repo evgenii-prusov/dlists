@@ -110,3 +110,22 @@ class ShoppingTripOut(msgspec.Struct):
     last_check_off_at: str | None
     finished_at: str | None
     closed_by: str | None
+
+
+class MeIn(msgspec.Struct):
+    ui_language: str | None = None
+    item_language: str | None = None
+
+
+class HouseholdIn(msgspec.Struct):
+    trip_idle_hours: int | None = None
+
+
+class MemberOut(msgspec.Struct):
+    id: int
+    is_you: bool
+
+
+class HouseholdOut(msgspec.Struct):
+    trip_idle_hours: int
+    members: list[MemberOut]
