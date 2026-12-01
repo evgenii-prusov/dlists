@@ -179,6 +179,8 @@
     "mergeInto": "Merge into",
     "mergeChoose": "Choose a product",
     "mergeButton": "Merge",
-    "mergeConfirm": "Merge «{{name}}» into «{{into}}»? This cannot be undone."
+    "mergeConfirm": "Merge «{{name}}» into «{{into}}»? This cannot be undone.",
+    "mergeYes": "Yes, merge",
+    "mergeCancel": "Cancel"
   }
 }

@@ -179,6 +179,8 @@
     "mergeInto": "Zusammenführen mit",
     "mergeChoose": "Produkt wählen",
     "mergeButton": "Zusammenführen",
-    "mergeConfirm": "«{{name}}» mit «{{into}}» zusammenführen? Das lässt sich nicht rückgängig machen."
+    "mergeConfirm": "«{{name}}» mit «{{into}}» zusammenführen? Das lässt sich nicht rückgängig machen.",
+    "mergeYes": "Ja, zusammenführen",
+    "mergeCancel": "Abbrechen"
   }
 }
