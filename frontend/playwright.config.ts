@@ -12,7 +12,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const browserPath = process.env.PLAYWRIGHT_BROWSER_PATH;
 
-// Keep in sync with vite.config.ts.
+// Keep in sync with vite.config.ts and the Makefile.
 const FRONTEND_PORT = 5180;
 const BACKEND_PORT = 8020;
 
@@ -37,22 +37,16 @@ export default defineConfig({
   /**
    * The specs need a migrated database, the dev invite code and both servers.
    * Starting them here means `npx playwright test` is the whole procedure.
-   *
-   * Stopgap: dtasks runs the backend through `make e2e-backend`. Until the
-   * dlists Makefile exists (dlists-bf5.5), the command lives here; move it
-   * there and call the make target instead.
+   * `make e2e-backend` migrates the database, sets the invite code and lifts
+   * the login rate limit; DLISTS_DB_PATH below passes through to it.
    */
   webServer: [
     {
-      command:
-        'uv sync && uv run alembic upgrade head && ' +
-        `exec uv run litestar --app app.main:app run --port ${BACKEND_PORT}`,
-      cwd: '../backend',
+      // The port comes from the Makefile's DEV_BACKEND_PORT.
+      command: 'make e2e-backend',
+      cwd: '..',
       env: {
         DLISTS_DB_PATH: join(e2eDataDir, 'dlists.sqlite'),
-        DLISTS_INVITE_CODE: 'test-invite-code',
-        // Reruns sign up and log in many times a minute; don't trip the limiter.
-        DLISTS_AUTH_RATE_LIMIT: '1000',
       },
       // Public endpoint: 200 without a session, unlike the rest of /api.
       url: `http://localhost:${BACKEND_PORT}/api/health`,
