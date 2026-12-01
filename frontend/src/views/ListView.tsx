@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ApiError } from '../api/client'
 import type { ItemLanguage, ListItem } from '../api/types'
-import { useAddItem, useCurrentUser, useList, useRemoveItem } from '../api/hooks'
+import { useAddItem, useCatalog, useCurrentUser, useList, useRemoveItem } from '../api/hooks'
+import { searchCatalog, type Suggestion } from '../search'
 import { formatQuantity } from '../units'
 
 type Toast = { kind: 'added' | 'already' | 'removed'; name: string } | null
@@ -15,6 +16,7 @@ export function ListView() {
   const { data, error, isPending } = useList()
   const add = useAddItem()
   const remove = useRemoveItem()
+  const catalog = useCatalog()
   const [text, setText] = useState('')
   const [toast, setToast] = useState<Toast>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -29,14 +31,30 @@ export function ListView() {
   const language = user.item_language as ItemLanguage
   const groups = data?.groups ?? []
   const count = groups.reduce((total, group) => total + group.items.length, 0)
+  const onListIds = new Set(groups.flatMap((group) => group.items.map((item) => item.product_id)))
+  const search = searchCatalog(text, catalog.data?.products ?? [], onListIds, language)
 
-  async function onAdd(event: FormEvent) {
-    event.preventDefault()
-    const name = text.trim()
+  async function addText(name: string) {
     if (!name) return
     setActionError(null)
     try {
       const { data: item, status } = await add.mutateAsync({ text: name })
+      setToast({ kind: status === 200 ? 'already' : 'added', name: item.name })
+      setText('')
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : t('common.genericError'))
+    }
+  }
+
+  function onAdd(event: FormEvent) {
+    event.preventDefault()
+    void addText(text.trim())
+  }
+
+  async function addSuggestion(suggestion: Suggestion) {
+    setActionError(null)
+    try {
+      const { data: item, status } = await add.mutateAsync({ product_id: suggestion.product.id })
       setToast({ kind: status === 200 ? 'already' : 'added', name: item.name })
       setText('')
     } catch (err) {
@@ -59,7 +77,7 @@ export function ListView() {
       <h1 className="screen-title">{t('list.title')}</h1>
       <p className="mt-1 text-muted">{t('list.count', { count })}</p>
 
-      <form onSubmit={onAdd} className="mt-5 flex items-center gap-2">
+      <form onSubmit={onAdd} className="relative mt-5 flex items-center gap-2">
         <label htmlFor="add-item" className="sr-only">
           {t('list.addLabel')}
         </label>
@@ -74,6 +92,41 @@ export function ListView() {
         <button type="submit" className="btn btn-primary" disabled={add.isPending || !text.trim()}>
           {t('list.add')}
         </button>
+        {text.trim() ? (
+          <div className="suggestions" role="listbox" aria-label={t('list.suggestions')}>
+            {search.layoutQuery ? (
+              <p className="suggestion-hint">{t('list.layoutHint', { text: search.layoutQuery })}</p>
+            ) : null}
+            {search.suggestions.map((s) => (
+              <button
+                key={s.product.id}
+                type="button"
+                role="option"
+                aria-selected={false}
+                className="suggestion-row"
+                onClick={() => addSuggestion(s)}
+                disabled={add.isPending}
+              >
+                <span className="min-w-0 flex-1 text-left [overflow-wrap:anywhere]">{s.label}</span>
+                {s.onList ? (
+                  <span className="tag tag-neutral">{t('list.onList')}</span>
+                ) : s.product.purchases_90d > 0 ? (
+                  <span className="tag tag-positive">{t('list.bought', { count: s.product.purchases_90d })}</span>
+                ) : (
+                  <span className="tag tag-positive">{t('list.inCatalog')}</span>
+                )}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="suggestion-row suggestion-new"
+              onClick={() => void addText(text.trim())}
+              disabled={add.isPending}
+            >
+              {t('list.addAsNew', { name: text.trim() })}
+            </button>
+          </div>
+        ) : null}
       </form>
 
       {toast ? (

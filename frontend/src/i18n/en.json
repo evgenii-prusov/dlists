@@ -52,7 +52,14 @@
     "removed": "Removed {{name}}",
     "remove": "Remove {{name}}",
     "empty": "The list is empty. Add what you need above.",
-    "goShopping": "Go shopping"
+    "goShopping": "Go shopping",
+    "suggestions": "Suggestions",
+    "onList": "On the list",
+    "bought_one": "Bought {{count}}×",
+    "bought_other": "Bought {{count}}×",
+    "inCatalog": "In catalog",
+    "addAsNew": "Add “{{name}}” as a new product",
+    "layoutHint": "Wrong keyboard layout? Showing results for “{{text}}”"
   },
   "shop": {
     "tripStarted": "Trip started {{time}}",

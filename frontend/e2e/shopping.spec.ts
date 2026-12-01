@@ -17,7 +17,7 @@ test('add, check off, and finish a shopping trip', async ({ page }) => {
   const tea = `Tee ${stamp}`;
   for (const name of [bread, tea]) {
     await page.getByLabel('Add an item').fill(name);
-    await page.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(page.getByRole('status')).toContainText(`Added ${name}`);
   }
 

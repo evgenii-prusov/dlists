@@ -54,7 +54,16 @@
     "removed": "Удалено: {{name}}",
     "remove": "Удалить {{name}}",
     "empty": "Список пуст. Добавь выше, что нужно купить.",
-    "goShopping": "За покупками"
+    "goShopping": "За покупками",
+    "suggestions": "Подсказки",
+    "onList": "Уже в списке",
+    "bought_one": "Покупали {{count}} раз",
+    "bought_few": "Покупали {{count}} раза",
+    "bought_many": "Покупали {{count}} раз",
+    "bought_other": "Покупали {{count}} раз",
+    "inCatalog": "В каталоге",
+    "addAsNew": "Добавить «{{name}}» как новую позицию",
+    "layoutHint": "Неверная раскладка? Показаны результаты для «{{text}}»"
   },
   "shop": {
     "tripStarted": "Поход начат в {{time}}",
