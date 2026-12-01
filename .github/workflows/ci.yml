@@ -116,8 +116,9 @@ jobs:
       - uses: actions/checkout@v4
 
       # playwright.config.ts's webServer starts both servers itself: the
-      # backend via `uv sync && uv run alembic upgrade head && uv run litestar`
-      # and the Vite dev server. So this job only needs the toolchains.
+      # backend via `make e2e-backend` (alembic upgrade head, then litestar
+      # through uv) and the Vite dev server. So this job only needs uv with
+      # Python 3.15 and a synced backend venv ready before Playwright runs.
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
