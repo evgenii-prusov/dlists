@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { api } from './client'
-import type { AddItemPayload, LoginPayload, MePayload, SignupPayload } from './types'
+import type { AddItemPayload, LoginPayload, MePayload, ProductPatch, SignupPayload } from './types'
 
 /** Session query, shared by useCurrentUser and the router's auth guards. */
 export const currentUserQueryOptions = queryOptions({
@@ -250,4 +250,20 @@ export function useRuleMutations() {
     }),
     remove: useMutation({ mutationFn: (id: number) => api.deleteRule(id), onSuccess: refresh }),
   }
+}
+
+export function useProduct(id: number) {
+  return useQuery({ queryKey: ['products', id], queryFn: () => api.product(id), staleTime: 0 })
+}
+
+export function useUpdateProduct(id: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: ProductPatch) => api.updateProduct(id, payload),
+    onSuccess: (product) => {
+      qc.setQueryData(['products', id], product)
+      void qc.invalidateQueries({ queryKey: ['catalog'] })
+      void qc.invalidateQueries({ queryKey: ['list'] })
+    },
+  })
 }

@@ -17,6 +17,11 @@ DEFAULT_STORE_NAME = "EDEKA"
 _SPACES = re.compile(r"\s+")
 
 
+def clean_text(text: str) -> str:
+    """Trim and collapse spaces, keeping the letters as typed (names are shown as entered)."""
+    return _SPACES.sub(" ", text.strip())
+
+
 def normalize(text: str) -> str:
     """Lower case, ё → е, trimmed, runs of spaces collapsed (docs/design.md)."""
     return _SPACES.sub(" ", text.strip().lower().replace("ё", "е"))
@@ -26,13 +31,17 @@ def display_name(product: Product, item_language: str) -> tuple[str, str]:
     """The product's name in the viewer's item language.
 
     Returns (name, language). A missing name falls back to the language the
-    product was first added in (R12); the returned language says which one was used.
+    product was first added in (R12), then to any other language that has a name.
+    The returned language says which one was used.
     """
     own = getattr(product, f"name_{item_language}")
     if own:
         return own, item_language
-    fallback_language = product.first_language
-    return getattr(product, f"name_{fallback_language}") or "", fallback_language
+    for language in (product.first_language, *LANGUAGES):
+        name = getattr(product, f"name_{language}")
+        if name:
+            return name, language
+    return "", item_language
 
 
 async def find_product_by_text(session: AsyncSession, household_id: int, text: str) -> Product | None:
@@ -53,7 +62,7 @@ async def create_product(session: AsyncSession, household_id: int, text: str, la
     """A new product named `text` in `language`, with that text as its first alias."""
     if language not in LANGUAGES:
         raise ValueError(f"unsupported language {language!r}")
-    clean = _SPACES.sub(" ", text.strip())
+    clean = clean_text(text)
     product = Product(household_id=household_id, first_language=language, **{f"name_{language}": clean})
     session.add(product)
     await session.flush()

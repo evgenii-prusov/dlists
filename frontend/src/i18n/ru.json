@@ -114,7 +114,8 @@
     "you": "Ты",
     "partner": "Партнёр",
     "catalog": "Каталог",
-    "storesAndOrder": "Магазины и порядок разделов"
+    "storesAndOrder": "Магазины и порядок разделов",
+    "productCatalog": "Продукты и названия"
   },
   "trips": {
     "statWeek": "За неделю",
@@ -156,5 +157,41 @@
     "patternPlaceholder": "молок*, kefir",
     "section": "Раздел",
     "addRule": "Добавить правило"
+  },
+  "catalog": {
+    "back": "← Настройки",
+    "title": "Каталог",
+    "count_one": "{{count}} позиция",
+    "count_few": "{{count}} позиции",
+    "count_many": "{{count}} позиций",
+    "count_other": "{{count}} позиций",
+    "filter": "Показать",
+    "all": "Все",
+    "missingNames": "Без названий · {{count}}",
+    "empty": "Нечего показать.",
+    "missing": "нет названия"
+  },
+  "product": {
+    "back": "← Каталог",
+    "addedIn": "Добавлено на языке: {{language}}",
+    "names": "Названия",
+    "missing": "нет",
+    "addedHere": "добавлено здесь",
+    "set": "есть",
+    "placeholder": "нет · показывается как «{{name}}»",
+    "section": "Раздел",
+    "aliases": "Другие названия",
+    "newAlias": "Новое название",
+    "aliasPlaceholder": "Другое название",
+    "addAlias": "Добавить",
+    "removeAlias": "Удалить {{name}}",
+    "history": "История",
+    "firstAdded": "Добавлено",
+    "timesBought_one": "Куплено {{count}} раз",
+    "timesBought_few": "Куплено {{count}} раза",
+    "timesBought_many": "Куплено {{count}} раз",
+    "timesBought_other": "Куплено {{count}} раз",
+    "lastBought": "Последний раз куплено",
+    "save": "Сохранить названия"
   }
 }

@@ -11,11 +11,14 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from litestar import Request, Response, get
-from sqlalchemy import func, select
+from litestar import Request, Response, get, patch
+from litestar.exceptions import ClientException, NotFoundException
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import Product, ProductAlias, Purchase, User
+from .catalog import clean_text, normalize
+from .models import LANGUAGES, ListItem, Product, ProductAlias, Purchase, Section, User
+from .schemas import ProductPatchIn
 
 PURCHASE_WINDOW_DAYS = 90  # R18: "bought 12×" counts purchases in the last 90 days
 
@@ -83,3 +86,100 @@ async def get_catalog(request: Request, session: AsyncSession, user: User) -> Re
 
 
 catalog_handlers = [get_catalog]
+
+
+@get("/api/products/{product_id:int}")
+async def get_product(product_id: int, session: AsyncSession, user: User) -> dict[str, Any]:
+    """One product for its page: names, section, aliases, and the history of adds and purchases (R12, R16)."""
+    product = await _own_product(session, user, product_id)
+    aliases = (
+        (
+            await session.execute(
+                select(ProductAlias.text)
+                .where(ProductAlias.product_id == product.id)
+                .order_by(ProductAlias.id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    first_added = await session.scalar(
+        select(func.min(ListItem.added_at)).where(ListItem.product_id == product.id)
+    )
+    purchases = (
+        await session.execute(
+            select(func.count(Purchase.id), func.max(Purchase.purchased_at)).where(
+                Purchase.product_id == product.id
+            )
+        )
+    ).one()
+    return {
+        "id": product.id,
+        "names": {"ru": product.name_ru, "de": product.name_de, "en": product.name_en},
+        "first_language": product.first_language,
+        "section_id": product.section_id,
+        "aliases": list(aliases),
+        "first_added_at": first_added.isoformat() if first_added else None,
+        "times_bought": purchases[0],
+        "last_bought_at": purchases[1].isoformat() if purchases[1] else None,
+    }
+
+
+@patch("/api/products/{product_id:int}")
+async def update_product(
+    product_id: int, data: ProductPatchIn, session: AsyncSession, user: User
+) -> dict[str, Any]:
+    """Edit names, section and aliases by hand. A language may have no name, but not all of them (R12)."""
+    product = await _own_product(session, user, product_id)
+    for language in LANGUAGES:
+        value = getattr(data, f"name_{language}")
+        if value is not None:
+            setattr(product, f"name_{language}", clean_text(value) or None)
+    if not any(getattr(product, f"name_{language}") for language in LANGUAGES):
+        raise ClientException(detail="A product needs a name in at least one language")
+    if data.section_id is not None:
+        section = await session.get(Section, data.section_id)
+        if section is None or section.household_id != user.household_id:
+            raise NotFoundException(detail="Section not found")
+        product.section_id = section.id  # overwrites the section for good (R16)
+    for text in data.aliases_remove:
+        await session.execute(
+            delete(ProductAlias).where(
+                ProductAlias.household_id == user.household_id,
+                ProductAlias.product_id == product.id,
+                ProductAlias.normalized == normalize(text),
+            )
+        )
+    for text in data.aliases_add:
+        clean = clean_text(text)
+        if not clean:
+            continue
+        taken = await session.execute(
+            select(ProductAlias.product_id).where(
+                ProductAlias.household_id == user.household_id, ProductAlias.normalized == normalize(clean)
+            )
+        )
+        owner = taken.scalar()
+        if owner is not None and owner != product.id:
+            raise ClientException(detail=f"«{clean}» already belongs to another product", status_code=409)
+        if owner is None:
+            session.add(
+                ProductAlias(
+                    household_id=user.household_id,
+                    product_id=product.id,
+                    text=clean,
+                    normalized=normalize(clean),
+                )
+            )
+    await session.commit()
+    return await get_product.fn(product.id, session, user)  # type: ignore[attr-defined]
+
+
+async def _own_product(session: AsyncSession, user: User, product_id: int) -> Product:
+    product = await session.get(Product, product_id)
+    if product is None or product.household_id != user.household_id:
+        raise NotFoundException(detail="Product not found")
+    return product
+
+
+catalog_handlers.extend([get_product, update_product])

@@ -102,7 +102,8 @@
     "you": "You",
     "partner": "Partner",
     "catalog": "Catalog",
-    "storesAndOrder": "Stores and section order"
+    "storesAndOrder": "Stores and section order",
+    "productCatalog": "Products and names"
   },
   "trips": {
     "statWeek": "This week",
@@ -140,5 +141,37 @@
     "patternPlaceholder": "milk*, kefir",
     "section": "Section",
     "addRule": "Add rule"
+  },
+  "catalog": {
+    "back": "← Settings",
+    "title": "Catalog",
+    "count_one": "{{count}} product",
+    "count_other": "{{count}} products",
+    "filter": "Filter",
+    "all": "All",
+    "missingNames": "Missing names · {{count}}",
+    "empty": "Nothing to show.",
+    "missing": "Missing"
+  },
+  "product": {
+    "back": "← Catalog",
+    "addedIn": "Added in {{language}}",
+    "names": "Names",
+    "missing": "Missing",
+    "addedHere": "Added here",
+    "set": "Set",
+    "placeholder": "Missing · shown as “{{name}}”",
+    "section": "Section",
+    "aliases": "Other names",
+    "newAlias": "New name",
+    "aliasPlaceholder": "Other name",
+    "addAlias": "Add",
+    "removeAlias": "Remove {{name}}",
+    "history": "History",
+    "firstAdded": "Added on",
+    "timesBought_one": "Bought {{count}} time",
+    "timesBought_other": "Bought {{count}} times",
+    "lastBought": "Last bought",
+    "save": "Save names"
   }
 }
