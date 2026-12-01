@@ -23,7 +23,7 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-def _item_out(item: ListItem, product: Product, viewer: User) -> ListItemOut:
+def item_out(item: ListItem, product: Product, viewer: User) -> ListItemOut:
     name, name_language = display_name(product, viewer.item_language)
     return ListItemOut(
         id=item.id,
@@ -62,8 +62,11 @@ def _check_unit(unit: str | None) -> None:
 
 
 @get("/api/list")
-async def get_list(session: AsyncSession, user: User) -> ListOut:
-    """Open items grouped by section, in the default store's walking order, «Другое» last (R14, R23)."""
+async def get_list(session: AsyncSession, user: User, include_checked: bool = False) -> ListOut:
+    """Open items grouped by section, in the default store's walking order, «Другое» last (R14, R23).
+
+    With include_checked, items in the cart are included too, with status "checked" (the shopping view).
+    """
     household = await _household(session, user)
     store = await ensure_default_store(session, household)
     await session.commit()
@@ -71,7 +74,10 @@ async def get_list(session: AsyncSession, user: User) -> ListOut:
         await session.execute(
             select(ListItem, Product)
             .join(Product, Product.id == ListItem.product_id)
-            .where(ListItem.household_id == household.id, ListItem.status == "open")
+            .where(
+                ListItem.household_id == household.id,
+                ListItem.status.in_(("open", "checked")) if include_checked else ListItem.status == "open",
+            )
             .order_by(ListItem.added_at, ListItem.id)
         )
     ).all()
@@ -86,7 +92,7 @@ async def get_list(session: AsyncSession, user: User) -> ListOut:
     groups: dict[int, list[ListItemOut]] = {}
     for item, product in rows:
         section_id = product.section_id or _other_id(order)
-        groups.setdefault(section_id, []).append(_item_out(item, product, user))
+        groups.setdefault(section_id, []).append(item_out(item, product, user))
     out: list[ListGroupOut] = []
     for section_id, section in order:
         if section_id in groups:
@@ -140,7 +146,7 @@ async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Respo
         if data.note is not None:
             existing.note = data.note
         await session.commit()
-        return Response(_item_out(existing, product, user), status_code=200)
+        return Response(item_out(existing, product, user), status_code=200)
 
     item = ListItem(
         household_id=household.id,
@@ -154,7 +160,7 @@ async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Respo
     )
     session.add(item)
     await session.commit()
-    return Response(_item_out(item, product, user), status_code=201)
+    return Response(item_out(item, product, user), status_code=201)
 
 
 async def _own_open_item(session: AsyncSession, user: User, item_id: int) -> ListItem:
@@ -178,7 +184,7 @@ async def update_item(item_id: int, data: ListItemPatch, session: AsyncSession, 
         item.note = data.note
     product = await session.get(Product, item.product_id)
     await session.commit()
-    return _item_out(item, product, user)
+    return item_out(item, product, user)
 
 
 @delete("/api/list/items/{item_id:int}", status_code=204)

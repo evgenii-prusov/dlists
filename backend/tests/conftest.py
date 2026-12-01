@@ -16,6 +16,8 @@ os.environ.setdefault("DLISTS_SESSION_DIR", tempfile.mkdtemp(prefix="dlists-test
 # Tests have no migration step of their own; opt into the lifespan's create_all
 # (prod instead runs `alembic upgrade head` before the app starts).
 os.environ.setdefault("DLISTS_AUTO_CREATE_SCHEMA", "1")
+# Tests drive the idle-trip logic directly; the background loop stays off.
+os.environ.setdefault("DLISTS_TRIP_JANITOR", "0")
 
 from app import db as app_db  # noqa: E402
 from app import main  # noqa: E402
