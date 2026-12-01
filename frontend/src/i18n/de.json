@@ -150,9 +150,9 @@
     "count_other": "{{count}} Artikel",
     "filter": "Filter",
     "all": "Alle",
-    "missingNames": "Fehlende Namen · {{count}}",
+    "missingNames": "Fehlende Übersetzungen · {{count}}",
     "empty": "Nichts anzuzeigen.",
-    "missing": "Fehlt"
+    "missing": "Ohne Übersetzung"
   },
   "product": {
     "back": "← Katalog",
@@ -173,6 +173,12 @@
     "timesBought_one": "{{count}}-mal gekauft",
     "timesBought_other": "{{count}}-mal gekauft",
     "lastBought": "Zuletzt gekauft",
-    "save": "Namen speichern"
+    "save": "Namen speichern",
+    "merge": "Duplikat zusammenführen",
+    "mergeIntro": "Dasselbe wie ein anderes Produkt? Hier zusammenführen. Namen, Listeneintrag und Verlauf wandern mit, dieses Produkt wird gelöscht.",
+    "mergeInto": "Zusammenführen mit",
+    "mergeChoose": "Produkt wählen",
+    "mergeButton": "Zusammenführen",
+    "mergeConfirm": "«{{name}}» mit «{{into}}» zusammenführen? Das lässt sich nicht rückgängig machen."
   }
 }

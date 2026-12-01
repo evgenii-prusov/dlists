@@ -13,7 +13,7 @@ from litestar.exceptions import ClientException, NotFoundException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .catalog import create_product, display_name, find_product_by_text, normalize
+from .catalog import create_product, display_name, find_product_by_text, normalize, split_quantity
 from .models import UNITS, Household, ListItem, Product, Section, StoreSection, User
 from .schemas import ListGroupOut, ListItemIn, ListItemOut, ListItemPatch, ListOut
 from .sections import ensure_default_store, pick_section, section_name
@@ -136,9 +136,16 @@ async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Respo
         assert data.text is not None
         if not normalize(data.text):
             raise ClientException(detail="Text must not be empty")
+        # An exact name wins; otherwise "Яйца 10шт" means the product «Яйца», 10 pcs.
         product = await find_product_by_text(session, household.id, data.text)
+        name = data.text
         if product is None:
-            product = await create_product(session, household.id, data.text, user.item_language)
+            name, quantity, unit = split_quantity(data.text)
+            if quantity is not None and data.quantity is None:
+                data.quantity, data.unit = quantity, data.unit or unit
+            product = await find_product_by_text(session, household.id, name)
+        if product is None:
+            product = await create_product(session, household.id, name, user.item_language)
             product.section_id = (await pick_section(session, household, product)).id
 
     existing = await _open_item_for(session, household.id, product.id)

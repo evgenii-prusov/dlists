@@ -11,14 +11,14 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from litestar import Request, Response, get, patch
+from litestar import Request, Response, get, patch, post
 from litestar.exceptions import ClientException, NotFoundException
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .catalog import clean_text, normalize
 from .models import LANGUAGES, ListItem, Product, ProductAlias, Purchase, Section, User
-from .schemas import ProductPatchIn
+from .schemas import ProductMergeIn, ProductPatchIn
 
 PURCHASE_WINDOW_DAYS = 90  # R18: "bought 12×" counts purchases in the last 90 days
 
@@ -131,12 +131,19 @@ async def update_product(
 ) -> dict[str, Any]:
     """Edit names, section and aliases by hand. A language may have no name, but not all of them (R12)."""
     product = await _own_product(session, user, product_id)
+    new_names: list[tuple[str, str]] = []
     for language in LANGUAGES:
         value = getattr(data, f"name_{language}")
         if value is not None:
-            setattr(product, f"name_{language}", clean_text(value) or None)
+            clean = clean_text(value) or None
+            if clean and clean != getattr(product, f"name_{language}"):
+                new_names.append((clean, language))
+            setattr(product, f"name_{language}", clean)
     if not any(getattr(product, f"name_{language}") for language in LANGUAGES):
         raise ClientException(detail="A product needs a name in at least one language")
+    # A name is also a way to find the product: typing it later must not create a twin.
+    for name, language in new_names:
+        await _add_alias(session, user, product, name, language)
     if data.section_id is not None:
         section = await session.get(Section, data.section_id)
         if section is None or section.household_id != user.household_id:
@@ -151,28 +158,98 @@ async def update_product(
             )
         )
     for text in data.aliases_add:
-        clean = clean_text(text)
-        if not clean:
-            continue
-        taken = await session.execute(
-            select(ProductAlias.product_id).where(
-                ProductAlias.household_id == user.household_id, ProductAlias.normalized == normalize(clean)
-            )
-        )
-        owner = taken.scalar()
-        if owner is not None and owner != product.id:
-            raise ClientException(detail=f"«{clean}» already belongs to another product", status_code=409)
-        if owner is None:
-            session.add(
-                ProductAlias(
-                    household_id=user.household_id,
-                    product_id=product.id,
-                    text=clean,
-                    normalized=normalize(clean),
-                )
-            )
+        await _add_alias(session, user, product, text, None)
     await session.commit()
     return await get_product.fn(product.id, session, user)  # type: ignore[attr-defined]
+
+
+async def _alias_owner(session: AsyncSession, household_id: int, text: str) -> int | None:
+    return (
+        await session.execute(
+            select(ProductAlias.product_id).where(
+                ProductAlias.household_id == household_id, ProductAlias.normalized == normalize(text)
+            )
+        )
+    ).scalar()
+
+
+async def _add_alias(
+    session: AsyncSession, user: User, product: Product, text: str, language: str | None
+) -> None:
+    """Point `text` at `product`. A text that already names another product is a 409: merge them instead."""
+    clean = clean_text(text)
+    if not clean:
+        return
+    await session.flush()
+    owner = await _alias_owner(session, user.household_id, clean)
+    if owner is not None and owner != product.id:
+        raise ClientException(
+            detail=f"«{clean}» already belongs to another product. Merge the two instead.", status_code=409
+        )
+    if owner is None:
+        session.add(
+            ProductAlias(
+                household_id=user.household_id,
+                product_id=product.id,
+                text=clean,
+                normalized=normalize(clean),
+                language=language,
+            )
+        )
+
+
+@post("/api/products/{product_id:int}/merge", status_code=200)
+async def merge_product(
+    product_id: int, data: ProductMergeIn, session: AsyncSession, user: User
+) -> dict[str, Any]:
+    """Fold a duplicate into another product, then delete the duplicate.
+
+    The target keeps its names; names it lacks are taken from the duplicate. Every
+    name and alias of the duplicate becomes an alias of the target, and its list
+    items and purchases move over, so history is kept. If both are open on the list,
+    the target's line stays and the duplicate's is marked removed.
+    """
+    source = await _own_product(session, user, product_id)
+    target = await _own_product(session, user, data.into_id)
+    if source.id == target.id:
+        raise ClientException(detail="A product cannot be merged into itself")
+
+    for language in LANGUAGES:
+        if not getattr(target, f"name_{language}") and getattr(source, f"name_{language}"):
+            setattr(target, f"name_{language}", getattr(source, f"name_{language}"))
+    if target.section_id is None:
+        target.section_id = source.section_id
+    if target.default_unit is None:
+        target.default_unit = source.default_unit
+
+    target_open = await session.scalar(
+        select(ListItem).where(ListItem.product_id == target.id, ListItem.status == "open")
+    )
+    source_open = await session.scalar(
+        select(ListItem).where(ListItem.product_id == source.id, ListItem.status == "open")
+    )
+    if target_open is not None and source_open is not None:
+        source_open.status = "removed"
+        source_open.removed_by_id = user.id
+        source_open.removed_at = datetime.now(UTC)
+        await session.flush()
+    await session.execute(
+        update(ListItem).where(ListItem.product_id == source.id).values(product_id=target.id)
+    )
+    await session.execute(
+        update(Purchase).where(Purchase.product_id == source.id).values(product_id=target.id)
+    )
+    await session.execute(
+        update(ProductAlias).where(ProductAlias.product_id == source.id).values(product_id=target.id)
+    )
+    await session.flush()
+    for language in LANGUAGES:
+        name = getattr(source, f"name_{language}")
+        if name:
+            await _add_alias(session, user, target, name, language)
+    await session.delete(source)
+    await session.commit()
+    return await get_product.fn(target.id, session, user)  # type: ignore[attr-defined]
 
 
 async def _own_product(session: AsyncSession, user: User, product_id: int) -> Product:
@@ -182,4 +259,4 @@ async def _own_product(session: AsyncSession, user: User, product_id: int) -> Pr
     return product
 
 
-catalog_handlers.extend([get_product, update_product])
+catalog_handlers.extend([get_product, update_product, merge_product])

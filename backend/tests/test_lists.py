@@ -104,3 +104,19 @@ async def test_default_store_is_created_once_and_kept(client: AsyncTestClient, d
     async with db() as session:
         count = await session.scalar(select(func.count()).select_from(Store))
     assert count == 1
+
+
+async def test_a_quantity_in_the_text_goes_on_the_item_not_the_name(client: AsyncTestClient) -> None:
+    first = (await client.post("/api/list/items", json={"text": "Яблоки зеленые 4шт"})).json()
+    assert first["name"] == "Яблоки зеленые"
+    assert first["quantity"] == 4 and first["unit"] == "pcs"
+    # A pack of 8 is the same product: the one line is updated.
+    again = (await client.post("/api/list/items", json={"text": "яблоки зеленые 8 шт"})).json()
+    assert again["id"] == first["id"] and again["quantity"] == 8
+    flour = (await client.post("/api/list/items", json={"text": "Мука 1,5 кг"})).json()
+    assert flour["name"] == "Мука" and flour["quantity"] == 1.5 and flour["unit"] == "kg"
+
+
+async def test_an_exact_name_with_a_number_is_kept(client: AsyncTestClient) -> None:
+    item = (await client.post("/api/list/items", json={"text": "Молоко 3,5%"})).json()
+    assert item["name"] == "Молоко 3,5%" and item["quantity"] is None

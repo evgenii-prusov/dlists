@@ -100,6 +100,10 @@ class ProductPatchIn(msgspec.Struct):
     aliases_remove: list[str] = []
 
 
+class ProductMergeIn(msgspec.Struct):
+    into_id: int
+
+
 class ListGroupOut(msgspec.Struct):
     section_id: int
     name: str
