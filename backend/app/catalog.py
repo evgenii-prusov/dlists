@@ -11,7 +11,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import LANGUAGES, Household, Product, ProductAlias, Store
+from .models import LANGUAGES, Product, ProductAlias
 
 DEFAULT_STORE_NAME = "EDEKA"
 _SPACES = re.compile(r"\s+")
@@ -33,20 +33,6 @@ def display_name(product: Product, item_language: str) -> tuple[str, str]:
         return own, item_language
     fallback_language = product.first_language
     return getattr(product, f"name_{fallback_language}") or "", fallback_language
-
-
-async def ensure_default_store(session: AsyncSession, household: Household) -> Store:
-    """The household's default store, created on first use (EDEKA, R23)."""
-    store = (
-        await session.execute(
-            select(Store).where(Store.household_id == household.id, Store.is_default.is_(True)).limit(1)
-        )
-    ).scalar()
-    if store is None:
-        store = Store(household_id=household.id, name=DEFAULT_STORE_NAME, is_default=True)
-        session.add(store)
-        await session.flush()
-    return store
 
 
 async def find_product_by_text(session: AsyncSession, household_id: int, text: str) -> Product | None:

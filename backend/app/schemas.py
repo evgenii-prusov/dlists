@@ -57,4 +57,45 @@ class ListItemOut(msgspec.Struct):
 
 
 class ListOut(msgspec.Struct):
+    store_id: int
+    groups: list[ListGroupOut]
+
+
+class SectionIn(msgspec.Struct):
+    name_ru: str | None = None
+    name_de: str | None = None
+    name_en: str | None = None
+
+
+class SectionOut(msgspec.Struct):
+    id: int
+    name: str
+    name_language: str
+    names_ru: str | None
+    names_de: str | None
+    names_en: str | None
+    is_other: bool
+
+
+class SectionRuleIn(msgspec.Struct):
+    pattern: str
+    section_id: int
+    priority: int = 0
+
+
+class SectionRuleOut(msgspec.Struct):
+    id: int
+    pattern: str
+    section_id: int
+    priority: int
+
+
+class ProductPatchIn(msgspec.Struct):
+    section_id: int
+
+
+class ListGroupOut(msgspec.Struct):
+    section_id: int
+    name: str
+    name_language: str
     items: list[ListItemOut]

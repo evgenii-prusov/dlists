@@ -19,6 +19,7 @@ from .auth import auth_router, session_auth, session_store
 from .lists import add_item, get_list, remove_item, update_item
 from .models import Base, User
 from .schemas import HealthOut
+from .sections import section_handlers
 
 
 @asynccontextmanager
@@ -62,7 +63,15 @@ def create_app(frontend_dist: Path = FRONTEND_DIST) -> Litestar:
             status_code=404,
         )
 
-    route_handlers: list = [auth_router, health, get_list, add_item, update_item, remove_item]
+    route_handlers: list = [
+        auth_router,
+        health,
+        get_list,
+        add_item,
+        update_item,
+        remove_item,
+        *section_handlers,
+    ]
     if frontend_dist.is_dir():
         # The SPA shell and its assets load before anyone logs in. Unmatched paths
         # (SPA routes) also land here and fall through to not_found_handler.

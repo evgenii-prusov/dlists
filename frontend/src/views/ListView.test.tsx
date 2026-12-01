@@ -26,7 +26,11 @@ function fakeListApi(seed: ListItem[] = []) {
     const url = String(input)
     const method = init?.method ?? 'GET'
     if (url.includes('/api/auth/me')) return json(user)
-    if (url.endsWith('/api/list') && method === 'GET') return json({ items })
+    if (url.endsWith('/api/list') && method === 'GET') {
+      // One group, enough for these tests: the grouping itself is tested on the server.
+      const groups = items.length ? [{ section_id: 1, name: 'Другое', name_language: 'ru', items }] : []
+      return json({ store_id: 1, groups })
+    }
     if (url.endsWith('/api/list/items') && method === 'POST') {
       const body = JSON.parse(String(init?.body))
       const existing = items.find((i) => i.name === body.text && i.status === 'open')
@@ -85,8 +89,8 @@ describe('list screen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add' }))
 
     expect(await screen.findByRole('status')).toHaveTextContent('Added Молоко')
-    const list = screen.getByRole('list', { name: 'List' })
-    expect(within(list).getByText('Молоко')).toBeInTheDocument()
+    const section = screen.getByRole('region', { name: 'Другое' })
+    expect(within(section).getByText('Молоко')).toBeInTheDocument()
     expect(screen.getByLabelText('Add an item')).toHaveValue('')
   })
 

@@ -7,10 +7,15 @@ from litestar.testing import AsyncTestClient
 pytestmark = pytest.mark.anyio
 
 
+def flat(resp) -> list[dict]:
+    """All items from a grouped /api/list response, in group order."""
+    return [item for group in resp.json()["groups"] for item in group["items"]]
+
+
 async def test_list_starts_empty_and_creates_the_default_store(client: AsyncTestClient) -> None:
     resp = await client.get("/api/list")
     assert resp.status_code == 200
-    assert resp.json() == {"items": []}
+    assert resp.json()["groups"] == []
 
 
 async def test_add_by_text_creates_a_product_in_the_item_language(client: AsyncTestClient) -> None:
@@ -28,7 +33,7 @@ async def test_adding_the_same_product_twice_updates_one_line(client: AsyncTestC
     assert again.status_code == 200
     assert again.json()["id"] == first["id"]
     assert again.json()["quantity"] == 3 and again.json()["note"] == "3,5 %"
-    assert len((await client.get("/api/list")).json()["items"]) == 1
+    assert len(flat(await client.get("/api/list"))) == 1
 
 
 async def test_add_by_product_id(client: AsyncTestClient) -> None:
@@ -42,7 +47,7 @@ async def test_add_by_product_id(client: AsyncTestClient) -> None:
 async def test_remove_keeps_history_and_frees_the_product(client: AsyncTestClient) -> None:
     item = (await client.post("/api/list/items", json={"text": "Мыло"})).json()
     assert (await client.delete(f"/api/list/items/{item['id']}")).status_code == 204
-    assert (await client.get("/api/list")).json()["items"] == []
+    assert flat(await client.get("/api/list")) == []
     # Removing again is refused: the item is no longer open.
     assert (await client.delete(f"/api/list/items/{item['id']}")).status_code == 409
 
@@ -74,7 +79,7 @@ async def test_names_follow_each_users_item_language(client: AsyncTestClient, db
     async with db() as session:
         await session.execute(update(User).where(User.email == DEFAULT_EMAIL).values(item_language="de"))
         await session.commit()
-    items = (await client.get("/api/list")).json()["items"]
+    items = flat(await client.get("/api/list"))
     assert items[0]["name"] == "Молоко"  # no German name yet: falls back to the first language
     assert items[0]["name_is_fallback"] is True
 
@@ -85,7 +90,7 @@ async def test_other_household_cannot_see_or_change_items(
     # Same household: the second user sees the first user's items (shared list, R17).
     item = (await client.post("/api/list/items", json={"text": "Масло"})).json()
     await signup(anon_client, "second@example.com")
-    assert [i["id"] for i in (await anon_client.get("/api/list")).json()["items"]] == [item["id"]]
+    assert [i["id"] for i in flat(await anon_client.get("/api/list"))] == [item["id"]]
     assert (await anon_client.patch(f"/api/list/items/{item['id']}", json={"quantity": 9})).status_code == 200
 
 

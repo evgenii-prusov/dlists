@@ -34,8 +34,16 @@ export interface ListItem {
   added_at: string
 }
 
-export interface ListResponse {
+export interface ListGroup {
+  section_id: number
+  name: string
+  name_language: ItemLanguage
   items: ListItem[]
+}
+
+export interface ListResponse {
+  store_id: number
+  groups: ListGroup[]
 }
 
 export interface AddItemPayload {
