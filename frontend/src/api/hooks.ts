@@ -177,3 +177,14 @@ export function useUpdateHousehold() {
     },
   })
 }
+
+export const tripsHistoryQueryOptions = queryOptions({
+  queryKey: ['trips', 'history'],
+  queryFn: api.trips,
+  refetchOnWindowFocus: true,
+  staleTime: 0,
+})
+
+export function useTripsHistory() {
+  return useQuery(tripsHistoryQueryOptions)
+}

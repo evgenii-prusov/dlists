@@ -74,3 +74,28 @@ export interface MePayload {
   ui_language?: ItemLanguage
   item_language?: ItemLanguage
 }
+
+export interface TripItem {
+  name: string
+  name_language: ItemLanguage
+  quantity: number | null
+  unit: Unit | null
+  planned: boolean
+  by: 'you' | 'partner'
+}
+
+export interface HistoryTrip {
+  id: number
+  store_name: string
+  started_at: string
+  finished_at: string
+  closed_by: 'user' | 'auto' | null
+  minutes: number
+  shoppers: 'you' | 'partner' | 'both'
+  items: TripItem[]
+}
+
+export interface TripsResponse {
+  trips: HistoryTrip[]
+  stats: { this_week: number; this_month: number; avg_minutes: number }
+}

@@ -89,5 +89,22 @@
     "members": "Mitglieder",
     "you": "Du",
     "partner": "Partner/in"
+  },
+  "trips": {
+    "statWeek": "Diese Woche",
+    "statMonth": "Dieser Monat",
+    "statAverage": "Ø Minuten",
+    "empty": "Noch keine beendeten Einkäufe.",
+    "tripTitle_one": "{{store}} · {{count}} Artikel",
+    "tripTitle_other": "{{store}} · {{count}} Artikel",
+    "shoppers": {
+      "you": "Du",
+      "partner": "Partner/in",
+      "both": "Ihr beide"
+    },
+    "minutes_one": "{{count}} Min.",
+    "minutes_other": "{{count}} Min.",
+    "closedAutomatically": "Automatisch beendet",
+    "finishedByHand": "Von Hand beendet"
   }
 }

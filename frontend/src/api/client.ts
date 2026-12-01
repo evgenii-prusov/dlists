@@ -1,4 +1,5 @@
 import type {
+  TripsResponse,
   AddItemPayload,
   Household,
   MePayload,
@@ -77,6 +78,7 @@ export const api = {
   household: () => request<Household>('/api/household'),
   updateHousehold: (payload: { trip_idle_hours: 1 | 2 | 3 }) =>
     request<Household>('/api/household', { method: 'PATCH', body: JSON.stringify(payload) }),
+  trips: () => request<TripsResponse>('/api/trips'),
   finishTrip: (id: number) => request<{ kept: boolean }>(`/api/trips/${id}/finish`, { method: 'POST' }),
   addItem: (payload: AddItemPayload) =>
     requestWithStatus<ListItem>('/api/list/items', { method: 'POST', body: JSON.stringify(payload) }),
