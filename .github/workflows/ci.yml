@@ -1,9 +1,11 @@
 name: CI
 
-# Every push (any branch) and every pull request (R3). Branch protection
+# Every pull request, plus pushes to main (R3). Feature branches are checked
+# through their PR, so each commit runs once, not twice. Branch protection
 # (dlists-bf5.8) requires the jobs below by their `name:`; rename with care.
 on:
   push:
+    branches: [main]
   pull_request:
 
 # A newer commit on the same ref supersedes the running check.
