@@ -173,3 +173,89 @@ body {
   font-weight: 600;
   color: var(--color-accent);
 }
+
+/* ─── list screen: inputs, buttons, toast, tags (docs/ui.md "Shared components") ─── */
+.input {
+  height: 48px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 16px;
+  color: var(--color-ink);
+}
+.input::placeholder {
+  color: var(--color-muted-2);
+}
+.input:focus {
+  border-color: var(--color-accent);
+  outline: none;
+}
+.btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 16px;
+  border-radius: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-white);
+}
+.btn-secondary {
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.btn-icon {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 22px;
+  color: var(--color-muted-2);
+}
+.toast {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+  font-size: 14px;
+}
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-warn {
+  background: var(--color-warn-soft);
+  color: var(--color-warn-text);
+}
+.text-sm {
+  font-size: 13px;
+}
+.text-muted {
+  color: var(--color-muted);
+}
+.text-warn-text {
+  color: var(--color-warn-text);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -49,7 +49,13 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 
 def _user_out(user: User) -> UserOut:
-    return UserOut(id=user.id, email=user.email, household_id=user.household_id)
+    return UserOut(
+        id=user.id,
+        email=user.email,
+        household_id=user.household_id,
+        ui_language=user.ui_language,
+        item_language=user.item_language,
+    )
 
 
 async def _the_household(session: AsyncSession) -> Household:

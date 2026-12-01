@@ -39,5 +39,21 @@
     "shop": "Покупки",
     "trips": "Походы",
     "settings": "Настройки"
+  },
+  "list": {
+    "title": "Список",
+    "count_one": "{{count}} позиция",
+    "count_few": "{{count}} позиции",
+    "count_many": "{{count}} позиций",
+    "count_other": "{{count}} позиций",
+    "addLabel": "Добавить позицию",
+    "addPlaceholder": "Добавить: молоко, хлеб, яблоки…",
+    "add": "Добавить",
+    "added": "Добавлено: {{name}}",
+    "alreadyOnList": "{{name}} уже в списке",
+    "removed": "Удалено: {{name}}",
+    "remove": "Удалить {{name}}",
+    "empty": "Список пуст. Добавь выше, что нужно купить.",
+    "goShopping": "За покупками"
   }
 }

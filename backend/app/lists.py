@@ -29,12 +29,13 @@ def _now() -> datetime:
 
 
 def _item_out(item: ListItem, product: Product, viewer: User) -> ListItemOut:
-    name, fallback = display_name(product, viewer.item_language)
+    name, name_language = display_name(product, viewer.item_language)
     return ListItemOut(
         id=item.id,
         product_id=item.product_id,
         name=name,
-        name_is_fallback=fallback,
+        name_language=name_language,
+        name_is_fallback=name_language != viewer.item_language,
         quantity=item.quantity,
         unit=item.unit,
         note=item.note,

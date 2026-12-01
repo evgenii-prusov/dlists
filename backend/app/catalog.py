@@ -22,17 +22,17 @@ def normalize(text: str) -> str:
     return _SPACES.sub(" ", text.strip().lower().replace("ё", "е"))
 
 
-def display_name(product: Product, item_language: str) -> tuple[str, bool]:
+def display_name(product: Product, item_language: str) -> tuple[str, str]:
     """The product's name in the viewer's item language.
 
-    Returns (name, is_fallback). A missing name falls back to the language the
-    product was first added in (R12), and that case is flagged for the UI tag.
+    Returns (name, language). A missing name falls back to the language the
+    product was first added in (R12); the returned language says which one was used.
     """
     own = getattr(product, f"name_{item_language}")
     if own:
-        return own, False
-    fallback = getattr(product, f"name_{product.first_language}") or ""
-    return fallback, True
+        return own, item_language
+    fallback_language = product.first_language
+    return getattr(product, f"name_{fallback_language}") or "", fallback_language
 
 
 async def ensure_default_store(session: AsyncSession, household: Household) -> Store:
