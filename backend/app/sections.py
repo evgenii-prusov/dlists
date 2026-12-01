@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .catalog import DEFAULT_STORE_NAME, normalize
 from .models import LANGUAGES, Household, Product, Section, SectionRule, Store, StoreSection, User
-from .schemas import ProductPatchIn, SectionIn, SectionOut, SectionRuleIn, SectionRuleOut
+from .schemas import SectionIn, SectionOut, SectionRuleIn, SectionRuleOut
 
 
 @dataclass(frozen=True)
@@ -305,20 +305,6 @@ async def delete_rule(rule_id: int, session: AsyncSession, user: User) -> None:
     await session.commit()
 
 
-@patch("/api/products/{product_id:int}")
-async def update_product_section(
-    product_id: int, data: ProductPatchIn, session: AsyncSession, user: User
-) -> SectionOut:
-    """Move a product to another section. This overwrites its section for good (R16)."""
-    product = await session.get(Product, product_id)
-    if product is None or product.household_id != user.household_id:
-        raise NotFoundException(detail="Product not found")
-    section = await _own_section(session, user.household_id, data.section_id)
-    product.section_id = section.id
-    await session.commit()
-    return _section_out(section, user.item_language)
-
-
 section_handlers = [
     list_sections,
     create_section,
@@ -326,5 +312,4 @@ section_handlers = [
     list_rules,
     create_rule,
     delete_rule,
-    update_product_section,
 ]

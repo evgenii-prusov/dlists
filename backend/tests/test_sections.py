@@ -68,7 +68,7 @@ async def test_moving_a_product_overwrites_its_section_for_good(client: AsyncTes
     nuts = _id_by_name(sections, "Орехи")
     item = (await client.post("/api/list/items", json={"text": "Миндаль"})).json()
     resp = await client.patch(f"/api/products/{item['product_id']}", json={"section_id": nuts})
-    assert resp.status_code == 200 and resp.json()["name"] == "Орехи"
+    assert resp.status_code == 200 and resp.json()["section_id"] == nuts
     groups = (await client.get("/api/list")).json()["groups"]
     assert [g["name"] for g in groups] == ["Орехи"]
 

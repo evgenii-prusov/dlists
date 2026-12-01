@@ -122,3 +122,23 @@ export interface SectionRule {
   section_id: number
   priority: number
 }
+
+export interface ProductDetail {
+  id: number
+  names: { ru: string | null; de: string | null; en: string | null }
+  first_language: ItemLanguage
+  section_id: number | null
+  aliases: string[]
+  first_added_at: string | null
+  times_bought: number
+  last_bought_at: string | null
+}
+
+export interface ProductPatch {
+  name_ru?: string
+  name_de?: string
+  name_en?: string
+  section_id?: number
+  aliases_add?: string[]
+  aliases_remove?: string[]
+}

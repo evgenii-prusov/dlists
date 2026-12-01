@@ -121,6 +121,9 @@ export function SettingsView() {
         <Link to="/stores" className="link-row">
           {t('settings.storesAndOrder')}
         </Link>
+        <Link to="/catalog" className="link-row">
+          {t('settings.productCatalog')}
+        </Link>
       </div>
 
       <button

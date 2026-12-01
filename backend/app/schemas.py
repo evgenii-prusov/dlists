@@ -92,7 +92,12 @@ class SectionRuleOut(msgspec.Struct):
 
 
 class ProductPatchIn(msgspec.Struct):
-    section_id: int
+    name_ru: str | None = None
+    name_de: str | None = None
+    name_en: str | None = None
+    section_id: int | None = None
+    aliases_add: list[str] = []
+    aliases_remove: list[str] = []
 
 
 class ListGroupOut(msgspec.Struct):

@@ -544,3 +544,27 @@ body {
 .inline-flex {
   display: inline-flex;
 }
+
+.link-back {
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.chip-static {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: default;
+}
+.chip-remove {
+  color: var(--color-muted-2);
+  font-size: 16px;
+  line-height: 1;
+}
+.w-full {
+  width: 100%;
+}
+.space-y-2 > * + * {
+  margin-top: 8px;
+}

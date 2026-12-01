@@ -1,5 +1,7 @@
 import type { CatalogProduct } from '../search'
 import type {
+  ProductDetail,
+  ProductPatch,
   SectionInfo,
   SectionRule,
   Store,
@@ -100,6 +102,9 @@ export const api = {
       body: JSON.stringify({ section_ids: sectionIds }),
     }),
   sections: () => request<SectionInfo[]>('/api/sections'),
+  product: (id: number) => request<ProductDetail>(`/api/products/${id}`),
+  updateProduct: (id: number, payload: ProductPatch) =>
+    request<ProductDetail>(`/api/products/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   rules: () => request<SectionRule[]>('/api/section-rules'),
   createRule: (payload: { pattern: string; section_id: number }) =>
     request<SectionRule>('/api/section-rules', { method: 'POST', body: JSON.stringify(payload) }),
