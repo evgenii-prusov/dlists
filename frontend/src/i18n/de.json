@@ -82,7 +82,12 @@
     "savedSummary_other": "{{count}} Artikel gekauft · gestartet {{time}}",
     "staysOnList_one": "{{count}} nicht abgehakter Artikel bleibt auf der Liste",
     "staysOnList_other": "{{count}} nicht abgehakte Artikel bleiben auf der Liste",
-    "seeTrips": "In den Einkäufen ansehen"
+    "seeTrips": "In den Einkäufen ansehen",
+    "store": "Laden",
+    "addStore": "+ Laden",
+    "newStore": "Name des Ladens",
+    "newStorePlaceholder": "Name des Ladens",
+    "shoppingAt": "Einkauf bei {{store}}"
   },
   "settings": {
     "yourLanguages": "Deine Sprachen",
@@ -95,7 +100,9 @@
     "hours_other": "{{count}} h",
     "members": "Mitglieder",
     "you": "Du",
-    "partner": "Partner/in"
+    "partner": "Partner/in",
+    "catalog": "Katalog",
+    "storesAndOrder": "Läden und Abschnittsreihenfolge"
   },
   "trips": {
     "statWeek": "Diese Woche",
@@ -113,5 +120,25 @@
     "minutes_other": "{{count}} Min.",
     "closedAutomatically": "Automatisch beendet",
     "finishedByHand": "Von Hand beendet"
+  },
+  "storeOrder": {
+    "title": "Läden und Abschnittsreihenfolge",
+    "intro": "Die Reihenfolge, in der du durch den Laden gehst. Die Einkaufsansicht folgt ihr.",
+    "stores": "Läden",
+    "default": "Standard",
+    "newStore": "Name des neuen Ladens",
+    "newStorePlaceholder": "Name des Ladens",
+    "addStore": "Laden hinzufügen",
+    "makeDefault": "Als Standardladen festlegen",
+    "order": "Abschnittsreihenfolge",
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten",
+    "otherLast": "„Sonstiges“ kommt in der Einkaufsansicht immer zuletzt.",
+    "rules": "Stichwortregeln",
+    "deleteRule": "Regel {{pattern}} löschen",
+    "pattern": "Stichwort (* für den Wortanfang)",
+    "patternPlaceholder": "milch*, kefir",
+    "section": "Abschnitt",
+    "addRule": "Regel hinzufügen"
   }
 }

@@ -22,7 +22,7 @@ from .catalog import display_name
 from .lists import item_out
 from .models import Household, ListItem, Product, Purchase, ShoppingTrip, Store, User
 from .schemas import ListItemOut, ShoppingTripOut
-from .sections import ensure_default_store
+from .stores import store_for
 
 log = logging.getLogger(__name__)
 JANITOR_INTERVAL_SECONDS = 300  # R26: idle trips are checked every 5 minutes
@@ -96,7 +96,9 @@ async def _close_trip(session: AsyncSession, trip: ShoppingTrip, *, closed_by: s
 
 
 @post("/api/list/items/{item_id:int}/check", status_code=200)
-async def check_item(item_id: int, session: AsyncSession, user: User) -> Response[ShoppingTripOut]:
+async def check_item(
+    item_id: int, session: AsyncSession, user: User, store_id: int | None = None
+) -> Response[ShoppingTripOut]:
     """Check an item off. Joins the open trip for its store, or starts one (R25)."""
     item = await session.get(ListItem, item_id)
     if item is None or item.household_id != user.household_id:
@@ -104,7 +106,7 @@ async def check_item(item_id: int, session: AsyncSession, user: User) -> Respons
     if item.status != "open":
         raise ClientException(detail=f"Item is {item.status}, not open", status_code=409)
     household = await _household(session, user)
-    store = await ensure_default_store(session, household)
+    store = await store_for(session, user, store_id)
     now = _now()
     trip = await _open_trip(session, household.id, store.id)
     if trip is None:
@@ -143,19 +145,21 @@ async def uncheck_item(item_id: int, session: AsyncSession, user: User) -> ListI
 
 
 @get("/api/trips/current")
-async def current_trip(session: AsyncSession, user: User) -> dict[str, Any]:
+async def current_trip(session: AsyncSession, user: User, store_id: int | None = None) -> dict[str, Any]:
     household = await _household(session, user)
-    store = await ensure_default_store(session, household)
+    store = await store_for(session, user, store_id)
     await session.commit()
     trip = await _open_trip(session, household.id, store.id)
     return {"trip": _trip_out(trip) if trip else None}
 
 
 @post("/api/trips/start", status_code=201)
-async def start_trip(session: AsyncSession, user: User) -> Response[ShoppingTripOut]:
+async def start_trip(
+    session: AsyncSession, user: User, store_id: int | None = None
+) -> Response[ShoppingTripOut]:
     """Start Shopping (R25): the trip's start time is now. Returns the open trip if there already is one."""
     household = await _household(session, user)
-    store = await ensure_default_store(session, household)
+    store = await store_for(session, user, store_id)
     trip = await _open_trip(session, household.id, store.id)
     if trip is not None:
         await session.commit()

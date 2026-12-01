@@ -85,29 +85,33 @@ export function useRemoveItem() {
   })
 }
 
-/** Shopping view: open and checked items. Same 5 s refresh as the list (R21). */
-export const shoppingQueryOptions = queryOptions({
-  queryKey: ['list', 'shopping'],
-  queryFn: api.shoppingList,
-  refetchInterval: LIST_REFRESH_MS,
-  refetchOnWindowFocus: true,
-  staleTime: 0,
-})
-
-export const currentTripQueryOptions = queryOptions({
-  queryKey: ['trips', 'current'],
-  queryFn: api.currentTrip,
-  refetchInterval: LIST_REFRESH_MS,
-  refetchOnWindowFocus: true,
-  staleTime: 0,
-})
-
-export function useShoppingList() {
-  return useQuery(shoppingQueryOptions)
+/** Shopping view for one store: open and checked items. Same 5 s refresh as the list (R21). */
+export function shoppingQueryOptions(storeId?: number) {
+  return queryOptions({
+    queryKey: ['list', 'shopping', storeId ?? 'default'],
+    queryFn: () => api.shoppingList(storeId),
+    refetchInterval: LIST_REFRESH_MS,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+  })
 }
 
-export function useCurrentTrip() {
-  return useQuery(currentTripQueryOptions)
+export function currentTripQueryOptions(storeId?: number) {
+  return queryOptions({
+    queryKey: ['trips', 'current', storeId ?? 'default'],
+    queryFn: () => api.currentTrip(storeId),
+    refetchInterval: LIST_REFRESH_MS,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+  })
+}
+
+export function useShoppingList(storeId?: number) {
+  return useQuery(shoppingQueryOptions(storeId))
+}
+
+export function useCurrentTrip(storeId?: number) {
+  return useQuery(currentTripQueryOptions(storeId))
 }
 
 /** Any change to the list or the trip refreshes both views. */
@@ -116,10 +120,10 @@ function useRefreshShopping() {
   return () => Promise.all([qc.invalidateQueries({ queryKey: ['list'] }), qc.invalidateQueries({ queryKey: ['trips'] })])
 }
 
-export function useCheckItem() {
+export function useCheckItem(storeId?: number) {
   const refresh = useRefreshShopping()
   return useMutation({
-    mutationFn: (id: number) => api.checkItem(id),
+    mutationFn: (id: number) => api.checkItem(id, storeId),
     onSettled: refresh,
   })
 }
@@ -132,10 +136,10 @@ export function useUncheckItem() {
   })
 }
 
-export function useStartTrip() {
+export function useStartTrip(storeId?: number) {
   const refresh = useRefreshShopping()
   return useMutation({
-    mutationFn: () => api.startTrip(),
+    mutationFn: () => api.startTrip(storeId),
     onSettled: refresh,
   })
 }
@@ -198,4 +202,52 @@ export const catalogQueryOptions = queryOptions({
 
 export function useCatalog() {
   return useQuery(catalogQueryOptions)
+}
+
+export function useStores() {
+  return useQuery({ queryKey: ['stores'], queryFn: api.stores, staleTime: 60_000 })
+}
+
+export function useSections() {
+  return useQuery({ queryKey: ['sections'], queryFn: api.sections, staleTime: 60_000 })
+}
+
+export function useRules() {
+  return useQuery({ queryKey: ['section-rules'], queryFn: api.rules, staleTime: 60_000 })
+}
+
+export function useStoreSections(storeId: number | undefined) {
+  return useQuery({
+    queryKey: ['stores', storeId, 'sections'],
+    queryFn: () => api.storeSections(storeId!),
+    enabled: storeId !== undefined,
+    staleTime: 0,
+  })
+}
+
+/** Creating or changing stores changes what the shopping and order screens show. */
+export function useStoreMutations() {
+  const qc = useQueryClient()
+  const refresh = () => qc.invalidateQueries({ queryKey: ['stores'] })
+  return {
+    createStore: useMutation({ mutationFn: (name: string) => api.createStore(name), onSuccess: refresh }),
+    setDefault: useMutation({ mutationFn: (id: number) => api.setDefaultStore(id), onSuccess: refresh }),
+    setOrder: useMutation({
+      mutationFn: ({ id, sectionIds }: { id: number; sectionIds: number[] }) =>
+        api.setStoreSections(id, sectionIds),
+      onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['stores', vars.id, 'sections'] }),
+    }),
+  }
+}
+
+export function useRuleMutations() {
+  const qc = useQueryClient()
+  const refresh = () => qc.invalidateQueries({ queryKey: ['section-rules'] })
+  return {
+    create: useMutation({
+      mutationFn: (payload: { pattern: string; section_id: number }) => api.createRule(payload),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({ mutationFn: (id: number) => api.deleteRule(id), onSuccess: refresh }),
+  }
 }

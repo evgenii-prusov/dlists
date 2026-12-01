@@ -17,6 +17,7 @@ from .catalog import create_product, display_name, find_product_by_text, normali
 from .models import UNITS, Household, ListItem, Product, Section, StoreSection, User
 from .schemas import ListGroupOut, ListItemIn, ListItemOut, ListItemPatch, ListOut
 from .sections import ensure_default_store, pick_section, section_name
+from .stores import store_for
 
 
 def _now() -> datetime:
@@ -63,13 +64,15 @@ def _check_unit(unit: str | None) -> None:
 
 
 @get("/api/list")
-async def get_list(session: AsyncSession, user: User, include_checked: bool = False) -> ListOut:
+async def get_list(
+    session: AsyncSession, user: User, include_checked: bool = False, store_id: int | None = None
+) -> ListOut:
     """Open items grouped by section, in the default store's walking order, «Другое» last (R14, R23).
 
     With include_checked, items in the cart are included too, with status "checked" (the shopping view).
     """
     household = await _household(session, user)
-    store = await ensure_default_store(session, household)
+    store = await store_for(session, user, store_id)
     await session.commit()
     rows = (
         await session.execute(

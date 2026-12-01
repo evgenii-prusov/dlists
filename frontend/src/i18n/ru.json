@@ -92,7 +92,12 @@
     "staysOnList_few": "{{count}} неотмеченные позиции остаются в списке",
     "staysOnList_many": "{{count}} неотмеченных позиций остаются в списке",
     "staysOnList_other": "{{count}} неотмеченных позиций остаются в списке",
-    "seeTrips": "Смотреть в походах"
+    "seeTrips": "Смотреть в походах",
+    "store": "Магазин",
+    "addStore": "+ Магазин",
+    "newStore": "Название магазина",
+    "newStorePlaceholder": "Название магазина",
+    "shoppingAt": "Покупки в магазине: {{store}}"
   },
   "settings": {
     "yourLanguages": "Твои языки",
@@ -107,7 +112,9 @@
     "hours_other": "{{count}} ч",
     "members": "Участники",
     "you": "Ты",
-    "partner": "Партнёр"
+    "partner": "Партнёр",
+    "catalog": "Каталог",
+    "storesAndOrder": "Магазины и порядок разделов"
   },
   "trips": {
     "statWeek": "За неделю",
@@ -129,5 +136,25 @@
     "minutes_other": "{{count}} мин",
     "closedAutomatically": "Закрыт автоматически",
     "finishedByHand": "Завершён вручную"
+  },
+  "storeOrder": {
+    "title": "Магазины и порядок разделов",
+    "intro": "Порядок, в котором вы проходите магазин. Экран покупок следует ему.",
+    "stores": "Магазины",
+    "default": "основной",
+    "newStore": "Название нового магазина",
+    "newStorePlaceholder": "Название магазина",
+    "addStore": "Добавить магазин",
+    "makeDefault": "Сделать основным",
+    "order": "Порядок разделов",
+    "moveUp": "Поднять: {{name}}",
+    "moveDown": "Опустить: {{name}}",
+    "otherLast": "«Другое» на экране покупок всегда последнее.",
+    "rules": "Правила по ключевым словам",
+    "deleteRule": "Удалить правило {{pattern}}",
+    "pattern": "Ключевое слово (* — начало слова)",
+    "patternPlaceholder": "молок*, kefir",
+    "section": "Раздел",
+    "addRule": "Добавить правило"
   }
 }
