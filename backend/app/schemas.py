@@ -54,6 +54,7 @@ class ListItemOut(msgspec.Struct):
     status: str
     added_by_id: int
     added_at: str
+    checked_at: str | None = None
 
 
 class ListOut(msgspec.Struct):

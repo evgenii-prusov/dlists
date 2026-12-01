@@ -84,3 +84,66 @@ export function useRemoveItem() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['list'] }),
   })
 }
+
+/** Shopping view: open and checked items. Same 5 s refresh as the list (R21). */
+export const shoppingQueryOptions = queryOptions({
+  queryKey: ['list', 'shopping'],
+  queryFn: api.shoppingList,
+  refetchInterval: LIST_REFRESH_MS,
+  refetchOnWindowFocus: true,
+  staleTime: 0,
+})
+
+export const currentTripQueryOptions = queryOptions({
+  queryKey: ['trips', 'current'],
+  queryFn: api.currentTrip,
+  refetchInterval: LIST_REFRESH_MS,
+  refetchOnWindowFocus: true,
+  staleTime: 0,
+})
+
+export function useShoppingList() {
+  return useQuery(shoppingQueryOptions)
+}
+
+export function useCurrentTrip() {
+  return useQuery(currentTripQueryOptions)
+}
+
+/** Any change to the list or the trip refreshes both views. */
+function useRefreshShopping() {
+  const qc = useQueryClient()
+  return () => Promise.all([qc.invalidateQueries({ queryKey: ['list'] }), qc.invalidateQueries({ queryKey: ['trips'] })])
+}
+
+export function useCheckItem() {
+  const refresh = useRefreshShopping()
+  return useMutation({
+    mutationFn: (id: number) => api.checkItem(id),
+    onSettled: refresh,
+  })
+}
+
+export function useUncheckItem() {
+  const refresh = useRefreshShopping()
+  return useMutation({
+    mutationFn: (id: number) => api.uncheckItem(id),
+    onSettled: refresh,
+  })
+}
+
+export function useStartTrip() {
+  const refresh = useRefreshShopping()
+  return useMutation({
+    mutationFn: () => api.startTrip(),
+    onSettled: refresh,
+  })
+}
+
+export function useFinishTrip() {
+  const refresh = useRefreshShopping()
+  return useMutation({
+    mutationFn: (id: number) => api.finishTrip(id),
+    onSettled: refresh,
+  })
+}

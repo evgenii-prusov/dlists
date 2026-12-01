@@ -53,5 +53,28 @@
     "remove": "{{name}} entfernen",
     "empty": "Die Liste ist leer. Trage oben ein, was du brauchst.",
     "goShopping": "Einkaufen"
+  },
+  "shop": {
+    "tripStarted": "Einkauf gestartet {{time}}",
+    "startedByButton": "Mit dem Knopf gestartet",
+    "startedByCheckOff": "Mit dem ersten Abhaken gestartet",
+    "bothCheckOff": "Ihr hakt beide im selben Einkauf ab",
+    "noTrip": "Noch kein Einkauf · Abschnitte in Laufreihenfolge",
+    "progress_one": "{{done}} von {{total}} im Korb",
+    "progress_other": "{{done}} von {{total}} im Korb",
+    "startShopping": "Einkauf starten",
+    "startHint": "Optional: Der erste Haken startet den Einkauf auch",
+    "finishShopping": "Einkauf beenden",
+    "finishHint": "Oder er endet nach {{hours}} h ohne Haken von selbst",
+    "inCart": "Im Korb",
+    "check": "{{name}} abhaken",
+    "uncheck": "{{name}} zurücklegen",
+    "empty": "Noch nichts auf der Liste. Füge oben Artikel hinzu.",
+    "tripSaved": "Einkauf gespeichert",
+    "savedSummary_one": "{{count}} Artikel gekauft · gestartet {{time}}",
+    "savedSummary_other": "{{count}} Artikel gekauft · gestartet {{time}}",
+    "staysOnList_one": "{{count}} nicht abgehakter Artikel bleibt auf der Liste",
+    "staysOnList_other": "{{count}} nicht abgehakte Artikel bleiben auf der Liste",
+    "seeTrips": "In den Einkäufen ansehen"
   }
 }
