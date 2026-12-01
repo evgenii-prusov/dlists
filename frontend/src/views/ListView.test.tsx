@@ -18,14 +18,42 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 }
 
+const catalog = [
+  {
+    id: 50,
+    name_ru: 'Молоко',
+    name_de: 'Milch',
+    name_en: 'Milk',
+    first_language: 'ru',
+    section_id: 1,
+    aliases: [],
+    purchases_90d: 12,
+    last_bought_at: null,
+  },
+  {
+    id: 51,
+    name_ru: 'Молочный шоколад',
+    name_de: null,
+    name_en: null,
+    first_language: 'ru',
+    section_id: 1,
+    aliases: [],
+    purchases_90d: 0,
+    last_bought_at: null,
+  },
+]
+
 /** A fake list API that keeps state across calls, including the 200-vs-201 merge rule. */
 function fakeListApi(seed: ListItem[] = []) {
   const items = [...seed]
   let nextId = 100
+  const posts: unknown[] = []
+  ;(globalThis as unknown as { __posts: unknown[] }).__posts = posts
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input)
     const method = init?.method ?? 'GET'
     if (url.includes('/api/auth/me')) return json(user)
+    if (url.endsWith('/api/catalog')) return json({ products: catalog })
     if (url.endsWith('/api/list') && method === 'GET') {
       // One group, enough for these tests: the grouping itself is tested on the server.
       const groups = items.length ? [{ section_id: 1, name: 'Другое', name_language: 'ru', items }] : []
@@ -33,12 +61,15 @@ function fakeListApi(seed: ListItem[] = []) {
     }
     if (url.endsWith('/api/list/items') && method === 'POST') {
       const body = JSON.parse(String(init?.body))
-      const existing = items.find((i) => i.name === body.text && i.status === 'open')
+      posts.push(body)
+      const fromCatalog = body.product_id ? catalog.find((p) => p.id === body.product_id) : undefined
+      const name: string = fromCatalog ? (fromCatalog.name_ru ?? '') : body.text
+      const existing = items.find((i) => i.name === name && i.status === 'open')
       if (existing) return json(existing, 200)
       const created: ListItem = {
         id: nextId++,
-        product_id: nextId,
-        name: body.text,
+        product_id: fromCatalog ? fromCatalog.id : nextId,
+        name,
         name_language: 'ru',
         name_is_fallback: false,
         quantity: body.quantity ?? null,
@@ -164,6 +195,33 @@ describe('list screen', () => {
     renderList()
     expect(await screen.findByText('DE')).toBeInTheDocument()
     expect(screen.getByText('2 шт')).toBeInTheDocument()
+  })
+
+  it('suggests catalog products as you type, with purchase tags', async () => {
+    fakeListApi()
+    renderList()
+    await userEvent.type(await screen.findByLabelText('Add an item'), 'мол')
+    const box = await screen.findByRole('listbox', { name: 'Suggestions' })
+    const rows = within(box).getAllByRole('option')
+    expect(rows.map((r) => r.textContent)).toEqual(['МолокоBought 12×', 'Молочный шоколадIn catalog'])
+  })
+
+  it('adds a suggested product by id, not as new text', async () => {
+    fakeListApi()
+    renderList()
+    await userEvent.type(await screen.findByLabelText('Add an item'), 'молоко')
+    await userEvent.click(within(await screen.findByRole('listbox', { name: 'Suggestions' })).getAllByRole('option')[0])
+    expect(await screen.findByRole('status')).toHaveTextContent('Added Молоко')
+    const posts = (globalThis as unknown as { __posts: unknown[] }).__posts
+    expect(posts).toEqual([{ product_id: 50 }])
+  })
+
+  it('offers to add unknown text as a new product, and explains a wrong keyboard layout', async () => {
+    fakeListApi()
+    renderList()
+    await userEvent.type(await screen.findByLabelText('Add an item'), 'vjkjrj')
+    expect(await screen.findByText(/Showing results for “молоко”/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add “vjkjrj” as a new product' })).toBeInTheDocument()
   })
 
   it('does not add an empty item', async () => {

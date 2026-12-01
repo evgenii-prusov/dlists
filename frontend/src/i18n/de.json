@@ -52,7 +52,14 @@
     "removed": "{{name}} entfernt",
     "remove": "{{name}} entfernen",
     "empty": "Die Liste ist leer. Trage oben ein, was du brauchst.",
-    "goShopping": "Einkaufen"
+    "goShopping": "Einkaufen",
+    "suggestions": "Vorschläge",
+    "onList": "Schon auf der Liste",
+    "bought_one": "{{count}}× gekauft",
+    "bought_other": "{{count}}× gekauft",
+    "inCatalog": "Im Katalog",
+    "addAsNew": "„{{name}}“ als neuen Artikel hinzufügen",
+    "layoutHint": "Falsches Tastaturlayout? Ergebnisse für „{{text}}“"
   },
   "shop": {
     "tripStarted": "Einkauf gestartet {{time}}",

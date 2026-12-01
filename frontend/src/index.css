@@ -441,3 +441,49 @@ body {
 .text-center {
   text-align: center;
 }
+
+/* ─── autocomplete dropdown (docs/ui.md "Suggestion row") ─── */
+.relative {
+  position: relative;
+}
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  max-height: 60dvh;
+  overflow-y: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 14px 34px rgba(27, 30, 26, 0.16);
+}
+.suggestion-row {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-line-soft);
+  background: none;
+  color: var(--color-ink);
+}
+.suggestion-new {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.suggestion-hint {
+  padding: 10px 14px 4px;
+  color: var(--color-warn-text);
+  font-size: 13px;
+}
+.tag-neutral {
+  background: var(--color-line-soft);
+  color: var(--color-muted);
+}
+.tag-positive {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+}

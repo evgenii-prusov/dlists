@@ -188,3 +188,14 @@ export const tripsHistoryQueryOptions = queryOptions({
 export function useTripsHistory() {
   return useQuery(tripsHistoryQueryOptions)
 }
+
+/** The whole catalog, searched on the phone (R18). Refetched at most once a minute. */
+export const catalogQueryOptions = queryOptions({
+  queryKey: ['catalog'],
+  queryFn: api.catalog,
+  staleTime: 60_000,
+})
+
+export function useCatalog() {
+  return useQuery(catalogQueryOptions)
+}

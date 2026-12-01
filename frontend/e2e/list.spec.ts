@@ -26,7 +26,7 @@ test('an item added by one person appears for the other within about 5 seconds',
   const item = `Joghurt ${stamp}`;
 
   await me.getByLabel('Add an item').fill(item);
-  await me.getByRole('button', { name: 'Add' }).click();
+  await me.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(me.getByRole('status')).toContainText(`Added ${item}`);
 
   // Polling every 5 s: allow a little more than one interval.

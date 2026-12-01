@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import db
 from .auth import auth_router, session_auth, session_store
+from .catalog_api import catalog_handlers
 from .lists import add_item, get_list, remove_item, update_item
 from .models import Base, User
 from .schemas import HealthOut
@@ -82,6 +83,7 @@ def create_app(frontend_dist: Path = FRONTEND_DIST) -> Litestar:
         *section_handlers,
         *trip_handlers,
         *settings_handlers,
+        *catalog_handlers,
     ]
     if frontend_dist.is_dir():
         # The SPA shell and its assets load before anyone logs in. Unmatched paths

@@ -1,3 +1,4 @@
+import type { CatalogProduct } from '../search'
 import type {
   TripsResponse,
   AddItemPayload,
@@ -68,6 +69,7 @@ export const api = {
     request<User>('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   list: () => request<ListResponse>('/api/list'),
+  catalog: () => request<{ products: CatalogProduct[] }>('/api/catalog'),
   shoppingList: () => request<ListResponse>('/api/list?include_checked=true'),
   checkItem: (id: number) => request<ShoppingTrip>(`/api/list/items/${id}/check`, { method: 'POST' }),
   uncheckItem: (id: number) => request<ListItem>(`/api/list/items/${id}/uncheck`, { method: 'POST' }),
