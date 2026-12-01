@@ -289,6 +289,6 @@ Releases ship in order, and each one is used for real shopping before the next s
 
 - [ ] Point the dlists.dev DNS records (A/AAAA) at the OCI VM before the first deploy, so Caddy can get a certificate.
 - [ ] Speech-to-text provider and AI model.
-- [ ] Public or private repo? dtasks' ARM build runner is free only for public repos.
+- [x] Public or private repo? **Public** (decided 2026-12-01), so CD builds on the free `ubuntu-24.04-arm` runner as in dtasks.
 - [ ] Should the bot tell me when she adds items, or stay quiet?
 - [ ] Seed the catalog from our current Reminders list, and write down the EDEKA section order.

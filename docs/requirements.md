@@ -27,7 +27,7 @@ Full design doc: [design.md](design.md)
 Simple and easy: one shared list in the browser, all infrastructure in place. No Telegram, no voice, no images, no AI code at all. Mobile first: the screens are specified in [ui.md](ui.md).
 
 ### Infrastructure
-- R1. Git repo `dlists` on GitHub, started from the dtasks skeleton (Q1: public or private).
+- R1. Git repo `dlists` on GitHub, started from the dtasks skeleton (public, see Q1).
 - R2. Local and dev setup as in dtasks: `make install / start / test / db-upgrade`; dev runs on the home server with its own database and an invite code for testing.
 - R3. CI on every push and pull request: backend lint and tests, frontend lint, type check and tests, Alembic single-head check, end-to-end tests.
 - R4. CD on push to `main`: build the ARM64 image, push it to GHCR, deploy to the OCI VM over SSH with `docker compose pull && up`. Alembic migrations run when the container starts.
@@ -129,7 +129,7 @@ Native iOS app, offline editing, public signup or more than one household, barco
 
 ## Open questions
 
-- Q1. Public or private repo? The ARM build runner used by dtasks is free only for public repos. (1.0)
+- Q1. ~~Public or private repo?~~ **Decided: public** (2026-12-01). CD uses the free `ubuntu-24.04-arm` runner, as in dtasks. (1.0)
 - Q2. How do we seed the catalog (from the current Reminders list?) and the EDEKA section order? (1.0)
 - Q3. What happens if we shop in two stores in one outing: one trip or two? (1.0)
 - Q4. Is SQLite enough once the bot and background jobs write too? (1.0, revisit in 2.0)
