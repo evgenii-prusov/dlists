@@ -1,0 +1,10 @@
+# Runs dlists-backup.service every night (VM time is UTC).
+[Unit]
+Description=Run dlists-backup nightly
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
