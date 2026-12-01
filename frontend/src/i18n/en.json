@@ -1,0 +1,31 @@
+{
+  "common": {
+    "genericError": "Something went wrong. Please try again."
+  },
+  "welcome": {
+    "tagline": "The shared grocery list for your household.",
+    "signupTitle": "Create your account",
+    "loginTitle": "Welcome back",
+    "email": "Email",
+    "password": "Password",
+    "inviteCode": "Invite code",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account…",
+    "logIn": "Log in",
+    "loggingIn": "Logging in…",
+    "haveAccount": "Already have an account?",
+    "needAccount": "Need an account?",
+    "signUp": "Sign up",
+    "errors": {
+      "invalidCredentials": "Invalid email or password",
+      "invalidInvite": "Invalid invite code",
+      "emailExists": "An account with this email already exists"
+    }
+  },
+  "hello": {
+    "title": "Hello, {{email}}",
+    "body": "You are signed in. The shopping list comes next.",
+    "logOut": "Log out",
+    "loggingOut": "Logging out…"
+  }
+}

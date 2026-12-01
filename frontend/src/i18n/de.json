@@ -1,0 +1,31 @@
+{
+  "common": {
+    "genericError": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal."
+  },
+  "welcome": {
+    "tagline": "Die gemeinsame Einkaufsliste für euren Haushalt.",
+    "signupTitle": "Konto erstellen",
+    "loginTitle": "Willkommen zurück",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "inviteCode": "Einladungscode",
+    "createAccount": "Konto erstellen",
+    "creatingAccount": "Konto wird erstellt…",
+    "logIn": "Anmelden",
+    "loggingIn": "Anmeldung läuft…",
+    "haveAccount": "Schon ein Konto?",
+    "needAccount": "Noch kein Konto?",
+    "signUp": "Registrieren",
+    "errors": {
+      "invalidCredentials": "E-Mail oder Passwort ist falsch",
+      "invalidInvite": "Ungültiger Einladungscode",
+      "emailExists": "Mit dieser E-Mail gibt es schon ein Konto"
+    }
+  },
+  "hello": {
+    "title": "Hallo, {{email}}",
+    "body": "Du bist angemeldet. Als Nächstes kommt die Einkaufsliste.",
+    "logOut": "Abmelden",
+    "loggingOut": "Abmeldung läuft…"
+  }
+}
