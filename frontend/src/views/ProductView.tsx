@@ -130,12 +130,12 @@ export function ProductView() {
         </label>
         <input
           id="alias"
-          className="input flex-1"
+          className="input min-w-0 flex-1"
           value={alias}
           placeholder={t('product.aliasPlaceholder')}
           onChange={(e) => setAlias(e.target.value)}
         />
-        <button type="submit" className="btn btn-secondary" disabled={!alias.trim()}>
+        <button type="submit" className="btn btn-secondary btn-inline" disabled={!alias.trim()}>
           {t('product.addAlias')}
         </button>
       </form>

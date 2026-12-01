@@ -140,7 +140,8 @@
     "pattern": "Keyword (use * for the start of a word)",
     "patternPlaceholder": "milk*, kefir",
     "section": "Section",
-    "addRule": "Add rule"
+    "addRule": "Add rule",
+    "noRules": "No rules yet. New products go to «Other» until you add one."
   },
   "catalog": {
     "back": "← Settings",
