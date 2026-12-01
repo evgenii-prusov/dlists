@@ -42,7 +42,10 @@ def main() -> None:
 
     password = getpass.getpass("New password: ")
     if len(password) < MIN_PASSWORD_LENGTH:
-        print(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.", file=sys.stderr)
+        print(
+            f"Password must be at least {MIN_PASSWORD_LENGTH} characters.",
+            file=sys.stderr,
+        )
         sys.exit(1)
     if password != getpass.getpass("Confirm password: "):
         print("Passwords do not match.", file=sys.stderr)

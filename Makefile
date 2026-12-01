@@ -76,17 +76,25 @@ start: db-upgrade ## Start backend + frontend in the background
 	@echo "backend:  http://localhost:$(DEV_BACKEND_PORT)"
 	@echo "frontend: http://localhost:$(DEV_FRONTEND_PORT)"
 
+# The pid file holds `uv` / `npm`, but the processes holding the ports sit
+# further down (uv -> litestar -> uvicorn reloader -> worker; npm -> sh -> vite),
+# so stop signals the whole tree. The list is taken before any signal goes out,
+# so a parent exiting cannot orphan a child out of reach.
+DESCENDANTS := descendants() { for c in $$(pgrep -P "$$1"); do echo "$$c"; descendants "$$c"; done; }; descendants
+
 stop: ## Stop backend + frontend
 	@if [ -f $(RUN_DIR)/backend.pid ]; then \
 		pid=$$(cat $(RUN_DIR)/backend.pid); \
-		pkill -TERM -P $$pid 2>/dev/null; \
-		kill -TERM $$pid 2>/dev/null && echo "stopped backend (pid $$pid)" || echo "backend not running"; \
+		if kill -0 $$pid 2>/dev/null; then \
+			kill -TERM $$pid $$($(DESCENDANTS) $$pid) 2>/dev/null; echo "stopped backend (pid $$pid)"; \
+		else echo "backend not running"; fi; \
 		rm -f $(RUN_DIR)/backend.pid; \
 	else echo "backend not running"; fi
 	@if [ -f $(RUN_DIR)/frontend.pid ]; then \
 		pid=$$(cat $(RUN_DIR)/frontend.pid); \
-		pkill -TERM -P $$pid 2>/dev/null; \
-		kill -TERM $$pid 2>/dev/null && echo "stopped frontend (pid $$pid)" || echo "frontend not running"; \
+		if kill -0 $$pid 2>/dev/null; then \
+			kill -TERM $$pid $$($(DESCENDANTS) $$pid) 2>/dev/null; echo "stopped frontend (pid $$pid)"; \
+		else echo "frontend not running"; fi; \
 		rm -f $(RUN_DIR)/frontend.pid; \
 	else echo "frontend not running"; fi
 

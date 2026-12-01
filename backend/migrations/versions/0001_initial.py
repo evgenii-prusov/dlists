@@ -1,7 +1,7 @@
 """Initial schema: the household and its users
 
 Revision ID: 0001
-Revises: 
+Revises:
 Create Date: 2026-12-01 09:45:52.564657
 
 """
