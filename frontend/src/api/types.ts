@@ -32,6 +32,7 @@ export interface ListItem {
   status: string
   added_by_id: number
   added_at: string
+  checked_at: string | null
 }
 
 export interface ListGroup {
@@ -52,4 +53,14 @@ export interface AddItemPayload {
   quantity?: number
   unit?: Unit
   note?: string
+}
+
+export interface ShoppingTrip {
+  id: number
+  store_id: number
+  started_at: string
+  started_via: 'button' | 'check_off'
+  last_check_off_at: string | null
+  finished_at: string | null
+  closed_by: 'user' | 'auto' | null
 }

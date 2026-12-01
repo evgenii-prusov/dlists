@@ -53,5 +53,28 @@
     "remove": "Remove {{name}}",
     "empty": "The list is empty. Add what you need above.",
     "goShopping": "Go shopping"
+  },
+  "shop": {
+    "tripStarted": "Trip started {{time}}",
+    "startedByButton": "Started with the button",
+    "startedByCheckOff": "Started at the first check-off",
+    "bothCheckOff": "Both of you check off into the same trip",
+    "noTrip": "No trip yet · sections are in walking order",
+    "progress_one": "{{done}} of {{total}} in the cart",
+    "progress_other": "{{done}} of {{total}} in the cart",
+    "startShopping": "Start shopping",
+    "startHint": "Optional: checking off the first item starts the trip too",
+    "finishShopping": "Finish shopping",
+    "finishHint": "Or it closes by itself after {{hours}} h without a check-off",
+    "inCart": "In the cart",
+    "check": "Check off {{name}}",
+    "uncheck": "Put back {{name}}",
+    "empty": "Nothing on the list yet. Add items on the List screen.",
+    "tripSaved": "Trip saved",
+    "savedSummary_one": "{{count}} item bought · started {{time}}",
+    "savedSummary_other": "{{count}} items bought · started {{time}}",
+    "staysOnList_one": "{{count}} unchecked item stays on the list",
+    "staysOnList_other": "{{count}} unchecked items stay on the list",
+    "seeTrips": "See it in Trips"
   }
 }

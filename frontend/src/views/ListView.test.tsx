@@ -47,6 +47,7 @@ function fakeListApi(seed: ListItem[] = []) {
         status: 'open',
         added_by_id: 1,
         added_at: new Date().toISOString(),
+        checked_at: null,
       }
       items.push(created)
       return json(created, 201)
@@ -108,6 +109,7 @@ describe('list screen', () => {
         status: 'open',
         added_by_id: 1,
         added_at: new Date().toISOString(),
+        checked_at: null,
       },
     ])
     renderList()
@@ -132,6 +134,7 @@ describe('list screen', () => {
         status: 'open',
         added_by_id: 1,
         added_at: new Date().toISOString(),
+        checked_at: null,
       },
     ])
     renderList()
@@ -155,6 +158,7 @@ describe('list screen', () => {
         status: 'open',
         added_by_id: 1,
         added_at: new Date().toISOString(),
+        checked_at: null,
       },
     ])
     renderList()

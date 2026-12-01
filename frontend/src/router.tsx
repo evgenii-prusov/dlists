@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-router'
 import { ListView } from './views/ListView'
 import { SettingsView } from './views/SettingsView'
+import { ShopView } from './views/ShopView'
 import { WelcomeView } from './views/WelcomeView'
 import { PlaceholderView } from './views/PlaceholderView'
 import { AppShell } from './components/AppShell'
@@ -63,7 +64,7 @@ const listRoute = createRoute({
 const shopRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/shop',
-  component: () => <PlaceholderView titleKey="screens.shop" />,
+  component: ShopView,
 })
 
 const tripsRoute = createRoute({

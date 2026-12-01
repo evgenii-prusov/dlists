@@ -37,6 +37,7 @@ def item_out(item: ListItem, product: Product, viewer: User) -> ListItemOut:
         status=item.status,
         added_by_id=item.added_by_id,
         added_at=item.added_at.isoformat(),
+        checked_at=item.checked_at.isoformat() if item.checked_at else None,
     )
 
 

@@ -1,4 +1,12 @@
-import type { AddItemPayload, ListItem, ListResponse, LoginPayload, SignupPayload, User } from './types'
+import type {
+  AddItemPayload,
+  ListItem,
+  ListResponse,
+  LoginPayload,
+  ShoppingTrip,
+  SignupPayload,
+  User,
+} from './types'
 
 export class ApiError extends Error {
   status: number
@@ -57,6 +65,12 @@ export const api = {
     request<User>('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   list: () => request<ListResponse>('/api/list'),
+  shoppingList: () => request<ListResponse>('/api/list?include_checked=true'),
+  checkItem: (id: number) => request<ShoppingTrip>(`/api/list/items/${id}/check`, { method: 'POST' }),
+  uncheckItem: (id: number) => request<ListItem>(`/api/list/items/${id}/uncheck`, { method: 'POST' }),
+  currentTrip: () => request<{ trip: ShoppingTrip | null }>('/api/trips/current'),
+  startTrip: () => request<ShoppingTrip>('/api/trips/start', { method: 'POST' }),
+  finishTrip: (id: number) => request<{ kept: boolean }>(`/api/trips/${id}/finish`, { method: 'POST' }),
   addItem: (payload: AddItemPayload) =>
     requestWithStatus<ListItem>('/api/list/items', { method: 'POST', body: JSON.stringify(payload) }),
   updateItem: (id: number, payload: { quantity?: number; unit?: string; note?: string }) =>
