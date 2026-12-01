@@ -99,5 +99,26 @@
     "members": "Участники",
     "you": "Ты",
     "partner": "Партнёр"
+  },
+  "trips": {
+    "statWeek": "За неделю",
+    "statMonth": "За месяц",
+    "statAverage": "Ср. минут",
+    "empty": "Завершённых походов пока нет.",
+    "tripTitle_one": "{{store}} · {{count}} позиция",
+    "tripTitle_few": "{{store}} · {{count}} позиции",
+    "tripTitle_many": "{{store}} · {{count}} позиций",
+    "tripTitle_other": "{{store}} · {{count}} позиций",
+    "shoppers": {
+      "you": "Ты",
+      "partner": "Партнёр",
+      "both": "Вы оба"
+    },
+    "minutes_one": "{{count}} мин",
+    "minutes_few": "{{count}} мин",
+    "minutes_many": "{{count}} мин",
+    "minutes_other": "{{count}} мин",
+    "closedAutomatically": "Закрыт автоматически",
+    "finishedByHand": "Завершён вручную"
   }
 }

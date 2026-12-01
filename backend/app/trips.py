@@ -18,8 +18,9 @@ from litestar.exceptions import ClientException, NotFoundException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from .catalog import display_name
 from .lists import item_out
-from .models import Household, ListItem, Product, Purchase, ShoppingTrip, User
+from .models import Household, ListItem, Product, Purchase, ShoppingTrip, Store, User
 from .schemas import ListItemOut, ShoppingTripOut
 from .sections import ensure_default_store
 
@@ -219,3 +220,74 @@ async def trip_janitor(sessions: async_sessionmaker, interval: int = JANITOR_INT
 
 
 trip_handlers = [check_item, uncheck_item, current_trip, start_trip, finish_trip]
+
+
+@get("/api/trips")
+async def list_trips(session: AsyncSession, user: User) -> dict[str, Any]:
+    """Finished trips with their purchases, newest first, plus the stats tiles (R28, ui.md "Trips")."""
+    household = await _household(session, user)
+    trips = (
+        (
+            await session.execute(
+                select(ShoppingTrip)
+                .where(ShoppingTrip.household_id == household.id, ShoppingTrip.finished_at.is_not(None))
+                .order_by(ShoppingTrip.started_at.desc(), ShoppingTrip.id.desc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+    out: list[dict[str, Any]] = []
+    for trip in trips:
+        store = await session.get(Store, trip.store_id)
+        rows = (
+            await session.execute(
+                select(Purchase, Product)
+                .join(Product, Product.id == Purchase.product_id)
+                .where(Purchase.trip_id == trip.id)
+                .order_by(Purchase.id)
+            )
+        ).all()
+        shoppers = {p.checked_by_id for p, _ in rows}
+        items = []
+        for purchase, product in rows:
+            name, name_language = display_name(product, user.item_language)
+            items.append(
+                {
+                    "name": name,
+                    "name_language": name_language,
+                    "quantity": purchase.quantity,
+                    "unit": purchase.unit,
+                    "planned": purchase.planned,
+                    "by": "you" if purchase.checked_by_id == user.id else "partner",
+                }
+            )
+        out.append(
+            {
+                "id": trip.id,
+                "store_name": store.name,
+                "started_at": trip.started_at.isoformat(),
+                "finished_at": trip.finished_at.isoformat(),
+                "closed_by": trip.closed_by,
+                "minutes": int((trip.finished_at - trip.started_at).total_seconds() // 60),
+                "shoppers": "both" if len(shoppers) > 1 else ("you" if user.id in shoppers else "partner"),
+                "items": items,
+            }
+        )
+    return {"trips": out, "stats": _trip_stats(out, _now())}
+
+
+def _trip_stats(trips: list[dict[str, Any]], now: datetime) -> dict[str, Any]:
+    """Trips this ISO week, this calendar month, and the average minutes in the store."""
+    week = now.isocalendar()[:2]
+    this_week = sum(1 for t in trips if datetime.fromisoformat(t["started_at"]).isocalendar()[:2] == week)
+    this_month = sum(
+        1
+        for t in trips
+        if (dt := datetime.fromisoformat(t["started_at"])).year == now.year and dt.month == now.month
+    )
+    average = round(sum(t["minutes"] for t in trips) / len(trips)) if trips else 0
+    return {"this_week": this_week, "this_month": this_month, "avg_minutes": average}
+
+
+trip_handlers.append(list_trips)

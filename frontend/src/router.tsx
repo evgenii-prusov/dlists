@@ -10,8 +10,8 @@ import {
 import { ListView } from './views/ListView'
 import { SettingsView } from './views/SettingsView'
 import { ShopView } from './views/ShopView'
+import { TripsView } from './views/TripsView'
 import { WelcomeView } from './views/WelcomeView'
-import { PlaceholderView } from './views/PlaceholderView'
 import { AppShell } from './components/AppShell'
 import { currentUserQueryOptions } from './api/hooks'
 import { createQueryClient } from './queryClient'
@@ -70,7 +70,7 @@ const shopRoute = createRoute({
 const tripsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/trips',
-  component: () => <PlaceholderView titleKey="screens.trips" />,
+  component: TripsView,
 })
 
 const settingsRoute = createRoute({

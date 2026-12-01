@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from conftest import signup
@@ -158,3 +158,30 @@ async def test_a_check_records_who_when_and_which_trip(client: AsyncTestClient, 
         assert item.checked_by_id is not None
         assert item.checked_at is not None
         assert item.trip_id == trip["id"]
+
+
+async def test_trips_page_lists_finished_trips_with_items_and_stats(client: AsyncTestClient) -> None:
+    a = await _add(client, "Сыр гауда")
+    trip = (await client.post(f"/api/list/items/{a['id']}/check")).json()
+    await client.post(f"/api/trips/{trip['id']}/finish")
+    body = (await client.get("/api/trips")).json()
+    assert len(body["trips"]) == 1
+    saved = body["trips"][0]
+    assert saved["store_name"] == "EDEKA"
+    assert saved["closed_by"] == "user"
+    assert saved["shoppers"] == "you"
+    assert [i["name"] for i in saved["items"]] == ["Сыр гауда"]
+    assert saved["items"][0]["by"] == "you" and saved["items"][0]["planned"] is True
+    assert body["stats"]["this_week"] == 1 and body["stats"]["this_month"] == 1
+
+
+async def test_trip_stats_average_minutes_and_counts() -> None:
+    from app.trips import _trip_stats
+
+    now = datetime(2026, 12, 2, 12, 0, tzinfo=UTC)
+    trips = [
+        {"started_at": "2026-12-01T10:00:00+00:00", "minutes": 20},
+        {"started_at": "2026-11-20T10:00:00+00:00", "minutes": 40},
+    ]
+    assert _trip_stats(trips, now) == {"this_week": 1, "this_month": 1, "avg_minutes": 30}
+    assert _trip_stats([], now) == {"this_week": 0, "this_month": 0, "avg_minutes": 0}

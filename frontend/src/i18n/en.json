@@ -89,5 +89,22 @@
     "members": "Members",
     "you": "You",
     "partner": "Partner"
+  },
+  "trips": {
+    "statWeek": "This week",
+    "statMonth": "This month",
+    "statAverage": "Avg minutes",
+    "empty": "No finished trips yet.",
+    "tripTitle_one": "{{store}} · {{count}} item",
+    "tripTitle_other": "{{store}} · {{count}} items",
+    "shoppers": {
+      "you": "You",
+      "partner": "Partner",
+      "both": "Both of you"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "closedAutomatically": "Closed automatically",
+    "finishedByHand": "Finished by hand"
   }
 }
