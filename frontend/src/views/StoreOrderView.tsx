@@ -98,12 +98,12 @@ export function StoreOrderView() {
         </label>
         <input
           id="store-name"
-          className="input flex-1"
+          className="input min-w-0 flex-1"
           value={newStore}
           placeholder={t('storeOrder.newStorePlaceholder')}
           onChange={(e) => setNewStore(e.target.value)}
         />
-        <button type="submit" className="btn btn-secondary" disabled={!newStore.trim()}>
+        <button type="submit" className="btn btn-secondary btn-inline" disabled={!newStore.trim()}>
           {t('storeOrder.addStore')}
         </button>
       </form>
@@ -156,7 +156,8 @@ export function StoreOrderView() {
       <p className="mt-2 text-sm text-muted">{t('storeOrder.otherLast')}</p>
 
       <h2 className="field-label mt-6">{t('storeOrder.rules')}</h2>
-      <ul className="card divide-y divide-line-soft">
+      {(rules.data ?? []).length === 0 ? <p className="text-sm text-muted">{t('storeOrder.noRules')}</p> : null}
+      <ul className={(rules.data ?? []).length ? 'card divide-y divide-line-soft' : 'hidden'}>
         {(rules.data ?? []).map((rule) => (
           <li key={rule.id} className="flex items-center gap-3 px-4 py-2">
             <span className="flex-1 [overflow-wrap:anywhere]">

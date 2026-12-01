@@ -140,7 +140,8 @@
     "pattern": "Stichwort (* für den Wortanfang)",
     "patternPlaceholder": "milch*, kefir",
     "section": "Abschnitt",
-    "addRule": "Regel hinzufügen"
+    "addRule": "Regel hinzufügen",
+    "noRules": "Noch keine Regeln. Neue Artikel landen unter „Sonstiges“, bis du eine anlegst."
   },
   "catalog": {
     "back": "← Einstellungen",

@@ -83,13 +83,13 @@ export function ListView() {
         </label>
         <input
           id="add-item"
-          className="input flex-1"
+          className="input min-w-0 flex-1"
           placeholder={t('list.addPlaceholder')}
           value={text}
           onChange={(e) => setText(e.target.value)}
           autoComplete="off"
         />
-        <button type="submit" className="btn btn-primary" disabled={add.isPending || !text.trim()}>
+        <button type="submit" className="btn btn-primary btn-inline" disabled={add.isPending || !text.trim()}>
           {t('list.add')}
         </button>
         {text.trim() ? (

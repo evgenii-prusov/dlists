@@ -94,9 +94,11 @@ body {
   .input::placeholder {
     color: var(--color-muted-2);
   }
-  .input:focus {
+  .input:focus,
+  .input:focus-visible {
     border-color: var(--color-accent);
     outline: none;
+    box-shadow: 0 0 0 1px var(--color-accent);
   }
 
   .btn {
@@ -113,6 +115,15 @@ body {
   .btn:disabled {
     cursor: default;
     opacity: 0.6;
+  }
+  /* A button beside an input (add box, add store, add alias): its own width, never squeezing the input. */
+  .btn-inline {
+    width: auto;
+    flex-shrink: 0;
+    padding-inline: 20px;
+  }
+  a.btn {
+    text-decoration: none;
   }
   .btn-primary {
     height: 52px;
@@ -174,44 +185,9 @@ body {
   color: var(--color-accent);
 }
 
-/* ─── list screen: inputs, buttons, toast, tags (docs/ui.md "Shared components") ─── */
-.input {
-  height: 48px;
-  padding-inline: 12px;
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
-  background: var(--color-surface);
-  font-size: 16px;
-  color: var(--color-ink);
-}
-.input::placeholder {
-  color: var(--color-muted-2);
-}
-.input:focus {
-  border-color: var(--color-accent);
-  outline: none;
-}
-.btn {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  padding-inline: 16px;
-  border-radius: 14px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.btn:disabled {
-  opacity: 0.5;
-}
-.btn-primary {
-  background: var(--color-accent);
-  color: var(--color-white);
-}
-.btn-secondary {
-  border: 1px solid var(--color-line);
-  background: var(--color-surface);
-  color: var(--color-ink);
+/* ─── list screen: icon buttons, toast, tags (docs/ui.md "Shared components") ─── */
+.btn-icon:disabled {
+  opacity: 0.3;
 }
 .btn-icon {
   display: inline-flex;
