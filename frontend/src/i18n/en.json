@@ -150,9 +150,9 @@
     "count_other": "{{count}} products",
     "filter": "Filter",
     "all": "All",
-    "missingNames": "Missing names · {{count}}",
+    "missingNames": "Missing translations · {{count}}",
     "empty": "Nothing to show.",
-    "missing": "Missing"
+    "missing": "No translation"
   },
   "product": {
     "back": "← Catalog",
@@ -173,6 +173,12 @@
     "timesBought_one": "Bought {{count}} time",
     "timesBought_other": "Bought {{count}} times",
     "lastBought": "Last bought",
-    "save": "Save names"
+    "save": "Save names",
+    "merge": "Merge duplicate",
+    "mergeIntro": "Same thing as another product? Merge this one into it. Its names, list line and history move over, and this product is deleted.",
+    "mergeInto": "Merge into",
+    "mergeChoose": "Choose a product",
+    "mergeButton": "Merge",
+    "mergeConfirm": "Merge «{{name}}» into «{{into}}»? This cannot be undone."
   }
 }

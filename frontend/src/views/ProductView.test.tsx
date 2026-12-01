@@ -59,8 +59,8 @@ afterEach(() => vi.restoreAllMocks())
 describe('catalog', () => {
   it('shows a Missing names filter with its count, and lists the products', async () => {
     fakeApi('/catalog')
-    expect(await screen.findByRole('button', { name: 'Missing names · 1' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Missing names · 1' }))
+    expect(await screen.findByRole('button', { name: 'Missing translations · 1' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Missing translations · 1' }))
     expect(screen.getByText('Молоко')).toBeInTheDocument()
     expect(screen.queryByText('Хлеб')).not.toBeInTheDocument()
   })
