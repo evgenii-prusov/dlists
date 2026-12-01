@@ -18,6 +18,12 @@ A shared grocery list for a household of two (dlists.dev), replacing Apple Remin
 
 ## Git
 
+Direct commits and pushes to `main` are blocked by a repo-tracked git hook (`.beads/hooks/`, `core.hooksPath=.beads/hooks`) and by GitHub branch protection on `main` (required checks: `backend`, `migrations`, `frontend`, `e2e`). This applies to every tool and agent that runs `git commit`/`git push`.
+
+- **Before your first commit for any change**, create/switch to a feature branch: `git checkout -b <descriptive-name>`.
+- Land changes via `git push -u origin <branch>` + `gh pr create`.
+- If the pre-commit/pre-push hook fires, branch instead of bypassing it. Rare, deliberate exceptions: `ALLOW_MAIN_COMMIT=1 git commit ...` / `ALLOW_MAIN_PUSH=1 git push ...` (GitHub still rejects the push).
+
 - Do not add "Co-Authored-By: Claude" to commit messages.
 
 

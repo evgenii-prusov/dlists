@@ -57,3 +57,19 @@ if command -v bd >/dev/null 2>&1; then
   if [ "$_bd_exit" -ne 0 ]; then exit "$_bd_exit"; fi
 fi
 # --- END BEADS INTEGRATION v1.3.4 ---
+
+branch=$(git symbolic-ref --short -q HEAD)
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  if [ -z "$ALLOW_MAIN_COMMIT" ]; then
+    cat >&2 <<EOF
+✗ Direct commits to '$branch' are blocked in this repo.
+
+  Create a feature branch first:
+    git checkout -b <descriptive-name>
+
+  Rare exception (solo maintainer, trivial fix):
+    ALLOW_MAIN_COMMIT=1 git commit ...
+EOF
+    exit 1
+  fi
+fi
