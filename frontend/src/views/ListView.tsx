@@ -27,7 +27,8 @@ export function ListView() {
 
   if (!user) return null
   const language = user.item_language as ItemLanguage
-  const items = data?.items ?? []
+  const groups = data?.groups ?? []
+  const count = groups.reduce((total, group) => total + group.items.length, 0)
 
   async function onAdd(event: FormEvent) {
     event.preventDefault()
@@ -56,7 +57,7 @@ export function ListView() {
   return (
     <main className="page pt-10 pb-6">
       <h1 className="screen-title">{t('list.title')}</h1>
-      <p className="mt-1 text-muted">{t('list.count', { count: items.length })}</p>
+      <p className="mt-1 text-muted">{t('list.count', { count })}</p>
 
       <form onSubmit={onAdd} className="mt-5 flex items-center gap-2">
         <label htmlFor="add-item" className="sr-only">
@@ -92,35 +93,43 @@ export function ListView() {
         <p role="alert" className="mt-6 text-warn-text">
           {t('common.genericError')}
         </p>
-      ) : items.length === 0 ? (
+      ) : count === 0 ? (
         <p className="mt-8 text-muted">{t('list.empty')}</p>
       ) : (
-        <ul className="card mt-6 divide-y divide-line-soft" aria-label={t('list.title')}>
-          {items.map((item) => (
-            <li key={item.id} className="flex min-h-14 items-center gap-3 px-4 py-2">
-              <div className="min-w-0 flex-1">
-                <span className="[overflow-wrap:anywhere]">{item.name}</span>
-                {item.name_is_fallback ? (
-                  <span className="tag tag-warn ml-2">{item.name_language.toUpperCase()}</span>
-                ) : null}
-                {item.quantity !== null ? (
-                  <div className="text-sm text-muted">
-                    {formatQuantity(item.quantity, item.unit, language)}
+        groups.map((group) => (
+          <section key={group.section_id} className="mt-6" aria-label={group.name}>
+            <h2 className="field-label flex justify-between">
+              <span>{group.name}</span>
+              <span className="font-normal normal-case tracking-normal">{group.items.length}</span>
+            </h2>
+            <ul className="card divide-y divide-line-soft">
+              {group.items.map((item) => (
+                <li key={item.id} className="flex min-h-14 items-center gap-3 px-4 py-2">
+                  <div className="min-w-0 flex-1">
+                    <span className="[overflow-wrap:anywhere]">{item.name}</span>
+                    {item.name_is_fallback ? (
+                      <span className="tag tag-warn ml-2">{item.name_language.toUpperCase()}</span>
+                    ) : null}
+                    {item.quantity !== null ? (
+                      <div className="text-sm text-muted">
+                        {formatQuantity(item.quantity, item.unit, language)}
+                      </div>
+                    ) : null}
                   </div>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                className="btn-icon"
-                aria-label={t('list.remove', { name: item.name })}
-                disabled={remove.isPending}
-                onClick={() => onRemove(item)}
-              >
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    aria-label={t('list.remove', { name: item.name })}
+                    disabled={remove.isPending}
+                    onClick={() => onRemove(item)}
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       <Link to="/shop" className="btn btn-primary mt-8 w-full">
