@@ -1,0 +1,29 @@
+[project]
+name = "dlists-backend"
+version = "0.1.0"
+description = "dlists — shared grocery list for one household"
+requires-python = ">=3.15"
+dependencies = [
+    "litestar[standard]>=2.13",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.20",
+    "argon2-cffi>=25.1.0",
+    "alembic>=1.18.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+exclude = ["migrations/"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
