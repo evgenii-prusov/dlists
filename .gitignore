@@ -31,3 +31,6 @@ data/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# Litestar server-side session files
+.sessions/
