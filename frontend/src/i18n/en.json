@@ -82,7 +82,12 @@
     "savedSummary_other": "{{count}} items bought · started {{time}}",
     "staysOnList_one": "{{count}} unchecked item stays on the list",
     "staysOnList_other": "{{count}} unchecked items stay on the list",
-    "seeTrips": "See it in Trips"
+    "seeTrips": "See it in Trips",
+    "store": "Store",
+    "addStore": "+ Store",
+    "newStore": "New store name",
+    "newStorePlaceholder": "Store name",
+    "shoppingAt": "Shopping at {{store}}"
   },
   "settings": {
     "yourLanguages": "Your languages",
@@ -95,7 +100,9 @@
     "hours_other": "{{count}} h",
     "members": "Members",
     "you": "You",
-    "partner": "Partner"
+    "partner": "Partner",
+    "catalog": "Catalog",
+    "storesAndOrder": "Stores and section order"
   },
   "trips": {
     "statWeek": "This week",
@@ -113,5 +120,25 @@
     "minutes_other": "{{count}} min",
     "closedAutomatically": "Closed automatically",
     "finishedByHand": "Finished by hand"
+  },
+  "storeOrder": {
+    "title": "Stores and section order",
+    "intro": "The order you walk through the store. The shopping view follows it.",
+    "stores": "Stores",
+    "default": "default",
+    "newStore": "New store name",
+    "newStorePlaceholder": "Store name",
+    "addStore": "Add store",
+    "makeDefault": "Make this the default store",
+    "order": "Section order",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "otherLast": "«Other» always comes last in the shopping view.",
+    "rules": "Keyword rules",
+    "deleteRule": "Delete rule {{pattern}}",
+    "pattern": "Keyword (use * for the start of a word)",
+    "patternPlaceholder": "milk*, kefir",
+    "section": "Section",
+    "addRule": "Add rule"
   }
 }

@@ -129,3 +129,22 @@ class MemberOut(msgspec.Struct):
 class HouseholdOut(msgspec.Struct):
     trip_idle_hours: int
     members: list[MemberOut]
+
+
+class StoreIn(msgspec.Struct):
+    name: str
+
+
+class StorePatch(msgspec.Struct):
+    name: str | None = None
+    is_default: bool = False
+
+
+class StoreOut(msgspec.Struct):
+    id: int
+    name: str
+    is_default: bool
+
+
+class StoreSectionsIn(msgspec.Struct):
+    section_ids: list[int]

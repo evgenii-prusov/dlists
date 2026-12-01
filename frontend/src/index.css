@@ -487,3 +487,60 @@ body {
   background: var(--color-accent-soft);
   color: var(--color-accent-dark);
 }
+
+/* ─── store chips (docs/ui.md "Chips") ─── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 36px;
+  padding-inline: 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 14px;
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-white);
+}
+.chip-add {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+.chip-form {
+  flex: 1;
+  min-width: 160px;
+}
+.mt-4 {
+  margin-top: 16px;
+}
+
+.link-row {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  padding-inline: 16px;
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.flex-col {
+  flex-direction: column;
+}
+.gap-3 {
+  gap: 12px;
+}
+.p-3 {
+  padding: 12px;
+}
+.w-6 {
+  width: 24px;
+}
+.inline-flex {
+  display: inline-flex;
+}

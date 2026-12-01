@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { ApiError } from '../api/client'
 import type { ItemLanguage } from '../api/types'
 import { useCurrentUser, useHousehold, useLogout, useUpdateHousehold, useUpdateMe } from '../api/hooks'
@@ -114,6 +115,13 @@ export function SettingsView() {
             : t('common.genericError')}
         </p>
       ) : null}
+
+      <h2 className="field-label mt-6">{t('settings.catalog')}</h2>
+      <div className="card">
+        <Link to="/stores" className="link-row">
+          {t('settings.storesAndOrder')}
+        </Link>
+      </div>
 
       <button
         type="button"

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
@@ -10,6 +10,8 @@ import {
   useFinishTrip,
   useShoppingList,
   useStartTrip,
+  useStoreMutations,
+  useStores,
   useUncheckItem,
 } from '../api/hooks'
 import { formatQuantity } from '../units'
@@ -25,14 +27,36 @@ interface Saved {
 export function ShopView() {
   const { t, i18n } = useTranslation()
   const { data: user } = useCurrentUser()
-  const shopping = useShoppingList()
-  const trip = useCurrentTrip()
-  const check = useCheckItem()
+  const stores = useStores()
+  const [chosen, setChosen] = useState<number | undefined>(undefined)
+  const [addingStore, setAddingStore] = useState(false)
+  const [newStore, setNewStore] = useState('')
+  const storeMutations = useStoreMutations()
+  // The store being shopped: the one picked, else the default (R23).
+  const storeId = chosen ?? stores.data?.find((s) => s.is_default)?.id
+  const storeName = stores.data?.find((s) => s.id === storeId)?.name ?? ''
+  const shopping = useShoppingList(storeId)
+  const trip = useCurrentTrip(storeId)
+  const check = useCheckItem(storeId)
   const uncheck = useUncheckItem()
-  const start = useStartTrip()
+  const start = useStartTrip(storeId)
   const finish = useFinishTrip()
   const [saved, setSaved] = useState<Saved | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  async function onAddStore(event: FormEvent) {
+    event.preventDefault()
+    const name = newStore.trim()
+    if (!name) return
+    try {
+      const created = await storeMutations.createStore.mutateAsync(name)
+      setChosen(created.id)
+      setNewStore('')
+      setAddingStore(false)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t('common.genericError'))
+    }
+  }
 
   if (!user) return null
   const language = user.item_language as ItemLanguage
@@ -80,6 +104,39 @@ export function ShopView() {
     <main className="page pt-10 pb-6">
       <h1 className="screen-title">{t('screens.shop')}</h1>
 
+      <div role="group" aria-label={t('shop.store')} className="chips mt-4">
+        {stores.data?.map((store) => (
+          <button
+            key={store.id}
+            type="button"
+            className="chip"
+            aria-pressed={store.id === storeId}
+            onClick={() => setChosen(store.id)}
+          >
+            {store.name}
+          </button>
+        ))}
+        {addingStore ? (
+          <form onSubmit={onAddStore} className="chip-form">
+            <label htmlFor="new-store" className="sr-only">
+              {t('shop.newStore')}
+            </label>
+            <input
+              id="new-store"
+              className="input"
+              value={newStore}
+              onChange={(e) => setNewStore(e.target.value)}
+              placeholder={t('shop.newStorePlaceholder')}
+              autoFocus
+            />
+          </form>
+        ) : (
+          <button type="button" className="chip chip-add" onClick={() => setAddingStore(true)}>
+            {t('shop.addStore')}
+          </button>
+        )}
+      </div>
+
       <section className="card mt-5 px-4 py-3" aria-live="polite">
         {currentTrip ? (
           <>
@@ -125,6 +182,8 @@ export function ShopView() {
       {open.length === 0 && inCart.length === 0 ? (
         <p className="mt-8 text-muted">{t('shop.empty')}</p>
       ) : null}
+
+      {storeName ? <p className="mt-2 text-sm text-muted">{t('shop.shoppingAt', { store: storeName })}</p> : null}
 
       {groups.map((group, index) => {
         const rows = group.items.filter((item) => item.status !== 'checked')

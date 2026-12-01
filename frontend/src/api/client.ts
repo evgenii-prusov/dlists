@@ -1,5 +1,8 @@
 import type { CatalogProduct } from '../search'
 import type {
+  SectionInfo,
+  SectionRule,
+  Store,
   TripsResponse,
   AddItemPayload,
   Household,
@@ -42,6 +45,12 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>
 }
 
+/** Adds ?store_id= (or &store_id=) when a store is chosen; otherwise the default store is used. */
+function withStore(path: string, storeId?: number): string {
+  if (storeId === undefined) return path
+  return `${path}${path.includes('?') ? '&' : '?'}store_id=${storeId}`
+}
+
 /** Like request, but also reports whether the server created something (201) or merged (200). */
 async function requestWithStatus<T>(url: string, init?: RequestInit): Promise<{ data: T; status: number }> {
   const res = await fetch(url, {
@@ -70,11 +79,31 @@ export const api = {
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   list: () => request<ListResponse>('/api/list'),
   catalog: () => request<{ products: CatalogProduct[] }>('/api/catalog'),
-  shoppingList: () => request<ListResponse>('/api/list?include_checked=true'),
-  checkItem: (id: number) => request<ShoppingTrip>(`/api/list/items/${id}/check`, { method: 'POST' }),
+  shoppingList: (storeId?: number) =>
+    request<ListResponse>(withStore('/api/list?include_checked=true', storeId)),
+  checkItem: (id: number, storeId?: number) =>
+    request<ShoppingTrip>(withStore(`/api/list/items/${id}/check`, storeId), { method: 'POST' }),
   uncheckItem: (id: number) => request<ListItem>(`/api/list/items/${id}/uncheck`, { method: 'POST' }),
-  currentTrip: () => request<{ trip: ShoppingTrip | null }>('/api/trips/current'),
-  startTrip: () => request<ShoppingTrip>('/api/trips/start', { method: 'POST' }),
+  currentTrip: (storeId?: number) =>
+    request<{ trip: ShoppingTrip | null }>(withStore('/api/trips/current', storeId)),
+  startTrip: (storeId?: number) =>
+    request<ShoppingTrip>(withStore('/api/trips/start', storeId), { method: 'POST' }),
+  stores: () => request<Store[]>('/api/stores'),
+  createStore: (name: string) =>
+    request<Store>('/api/stores', { method: 'POST', body: JSON.stringify({ name }) }),
+  setDefaultStore: (id: number) =>
+    request<Store>(`/api/stores/${id}`, { method: 'PATCH', body: JSON.stringify({ is_default: true }) }),
+  storeSections: (id: number) => request<number[]>(`/api/stores/${id}/sections`),
+  setStoreSections: (id: number, sectionIds: number[]) =>
+    request<number[]>(`/api/stores/${id}/sections`, {
+      method: 'PUT',
+      body: JSON.stringify({ section_ids: sectionIds }),
+    }),
+  sections: () => request<SectionInfo[]>('/api/sections'),
+  rules: () => request<SectionRule[]>('/api/section-rules'),
+  createRule: (payload: { pattern: string; section_id: number }) =>
+    request<SectionRule>('/api/section-rules', { method: 'POST', body: JSON.stringify(payload) }),
+  deleteRule: (id: number) => request<void>(`/api/section-rules/${id}`, { method: 'DELETE' }),
   updateMe: (payload: MePayload) =>
     request<User>('/api/me', { method: 'PATCH', body: JSON.stringify(payload) }),
   household: () => request<Household>('/api/household'),

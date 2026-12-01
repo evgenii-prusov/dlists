@@ -10,6 +10,7 @@ import {
 import { ListView } from './views/ListView'
 import { SettingsView } from './views/SettingsView'
 import { ShopView } from './views/ShopView'
+import { StoreOrderView } from './views/StoreOrderView'
 import { TripsView } from './views/TripsView'
 import { WelcomeView } from './views/WelcomeView'
 import { AppShell } from './components/AppShell'
@@ -79,9 +80,15 @@ const settingsRoute = createRoute({
   component: SettingsView,
 })
 
+const storesRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/stores',
+  component: StoreOrderView,
+})
+
 const routeTree = rootRoute.addChildren([
   welcomeRoute,
-  authedRoute.addChildren([shellRoute.addChildren([listRoute, shopRoute, tripsRoute, settingsRoute])]),
+  authedRoute.addChildren([shellRoute.addChildren([listRoute, shopRoute, tripsRoute, settingsRoute, storesRoute])]),
 ])
 
 export function createAppRouter(queryClient: QueryClient, history?: RouterHistory) {

@@ -99,3 +99,26 @@ export interface TripsResponse {
   trips: HistoryTrip[]
   stats: { this_week: number; this_month: number; avg_minutes: number }
 }
+
+export interface Store {
+  id: number
+  name: string
+  is_default: boolean
+}
+
+export interface SectionInfo {
+  id: number
+  name: string
+  name_language: ItemLanguage
+  names_ru: string | null
+  names_de: string | null
+  names_en: string | null
+  is_other: boolean
+}
+
+export interface SectionRule {
+  id: number
+  pattern: string
+  section_id: number
+  priority: number
+}
