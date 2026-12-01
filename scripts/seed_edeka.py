@@ -55,8 +55,8 @@ GROUPS: list[Group] = [
         "Бакалея",
         "Trockenwaren",
         "Dry goods",
-        ["Яйца", "Орехи и сухофрукты", "Чай, кофе и джемы", "Мука и сахар", "Крупы и макароны"],
-        ["Орехи", "Чай, кофе, какао"],
+        ["Яйца", "Хлеб", "Орехи и сухофрукты", "Чай, кофе и джемы", "Мука и сахар", "Крупы и макароны"],
+        ["Орехи", "Чай, кофе, какао", "Хлеб"],
     ),
     Group(
         "Мясо, рыба, колбасы",
@@ -78,8 +78,6 @@ GROUPS: list[Group] = [
         "Canned food, sweets, snacks",
         ["Консервы", "Сладости", "Снеки"],
     ),
-    # Not placed in the walk yet; kept before «Другое» until its place is known.
-    Group("Хлеб", "Brot", "Bread", ["Хлеб"]),
 ]
 
 # Shelves: keyword rules, each sent to the section of its group. Walking order inside a group.
@@ -196,7 +194,6 @@ EDEKA: list[Seed] = [
         + ["солен* орех*", "солён* орех*"],
         priority=20,  # «соленые орехи» are snacks, not nuts
     ),
-    # Not in the walk yet; kept before «Другое» until its place is known.
     Seed(
         "Хлеб",
         "Brot",

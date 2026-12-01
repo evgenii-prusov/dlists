@@ -21,8 +21,8 @@ async def _section_of(client: AsyncTestClient, text: str) -> str:
 async def test_seed_sets_the_walk_and_is_safe_to_run_again(client: AsyncTestClient) -> None:
     await client.post("/api/list/items", json={"text": "Моющее средство"})  # lands in «Другое» first
     first = await seed()
-    # The starting set: three renamed, «Чай, кофе, какао» folded into «Бакалея», «Хлеб» kept.
-    assert first["sections_renamed"] == 3 and first["sections_folded"] == 1
+    # The starting set: three renamed, «Чай, кофе, какао» and «Хлеб» folded into «Бакалея».
+    assert first["sections_renamed"] == 3 and first["sections_folded"] == 2
     assert first["products_sorted"] == 1
     again = await seed()
     assert not any(again.values())
@@ -54,6 +54,7 @@ async def test_seed_sets_the_walk_and_is_safe_to_run_again(client: AsyncTestClie
         ("Vollmilch", "Молочка и заморозка"),
         ("Туалетная бумага", "Бытовая химия"),
         ("Гречка", "Бакалея"),
+        ("Хлеб белый", "Бакалея"),
         ("Сосиски", "Мясо, рыба, колбасы"),
         ("Pizza Margherita", "Молочка и заморозка"),
     ],
