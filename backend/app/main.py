@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import os
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -20,6 +21,7 @@ from .lists import add_item, get_list, remove_item, update_item
 from .models import Base, User
 from .schemas import HealthOut
 from .sections import section_handlers
+from .trips import trip_handlers, trip_janitor
 
 
 @asynccontextmanager
@@ -30,7 +32,13 @@ async def lifespan(app: Litestar) -> AsyncGenerator[None]:
     if os.environ.get("DLISTS_AUTO_CREATE_SCHEMA") == "1":
         async with db.engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+    # Idle shopping trips close on their own (R26). Tests switch this off and call the logic directly.
+    janitor = None
+    if os.environ.get("DLISTS_TRIP_JANITOR", "1") == "1":
+        janitor = asyncio.create_task(trip_janitor(db.session_factory))
     yield
+    if janitor is not None:
+        janitor.cancel()
     await db.engine.dispose()
 
 
@@ -71,6 +79,7 @@ def create_app(frontend_dist: Path = FRONTEND_DIST) -> Litestar:
         update_item,
         remove_item,
         *section_handlers,
+        *trip_handlers,
     ]
     if frontend_dist.is_dir():
         # The SPA shell and its assets load before anyone logs in. Unmatched paths

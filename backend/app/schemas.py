@@ -99,3 +99,13 @@ class ListGroupOut(msgspec.Struct):
     name: str
     name_language: str
     items: list[ListItemOut]
+
+
+class ShoppingTripOut(msgspec.Struct):
+    id: int
+    store_id: int
+    started_at: str
+    started_via: str
+    last_check_off_at: str | None
+    finished_at: str | None
+    closed_by: str | None
