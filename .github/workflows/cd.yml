@@ -1,0 +1,102 @@
+name: CD
+
+# Deploy every merge to main (R4). Pull requests never deploy: they only run
+# CI (ci.yml). Branch protection (dlists-bf5.8) means main only changes through
+# a merged PR, so this workflow runs once per merged change.
+on:
+  push:
+    branches: [main]
+
+# Two merges landing close together would otherwise deploy concurrently and
+# could reach the server out of order. Queueing them (rather than
+# cancel-in-progress) keeps the newest commit last without ever interrupting a
+# run mid-deploy: the SSH step's remote `docker compose up` is not something
+# GitHub can cancel cleanly, and a half-applied update is worse than a wait.
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Native ARM64, matching the A1 Flex target: the same image built through
+    # QEMU emulation on an x86 runner took upwards of five minutes. Free for
+    # public repositories. The arm64 build has never run before this workflow
+    # (dlists-bf5.6 verified amd64 only), so this job is the first proof of it.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      # Public URL through dinfra's Caddy: the same path a browser takes.
+      HEALTH_URL: https://dlists.dev/api/health
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # No QEMU: the runner is already the target architecture.
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Set image name and short SHA
+        run: |
+          echo "IMAGE=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+          echo "GIT_SHA=${GITHUB_SHA:0:7}" >> "$GITHUB_ENV"
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push (linux/arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64
+          push: true
+          build-args: |
+            GIT_SHA=${{ env.GIT_SHA }}
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER
+          script: |
+            set -euo pipefail
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            cd ~/dlists
+            docker compose pull app
+            docker compose up -d --remove-orphans
+            docker image prune -f
+
+      # The deploy step only says the containers were started. This step is the
+      # real verdict: the app must answer through Caddy within about two minutes
+      # of the new container coming up, or the workflow fails.
+      - name: Health check
+        run: |
+          for attempt in $(seq 1 24); do
+            if body=$(curl -fsS --max-time 5 "$HEALTH_URL") && printf '%s' "$body" | grep -q '"status":"ok"'; then
+              echo "Healthy after attempt $attempt: $body"
+              exit 0
+            fi
+            echo "Attempt $attempt/24 not healthy yet, retrying in 5s"
+            sleep 5
+          done
+          echo "::error::$HEALTH_URL did not report healthy within 2 minutes"
+          exit 1
