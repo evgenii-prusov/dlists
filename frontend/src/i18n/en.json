@@ -27,5 +27,17 @@
     "body": "You are signed in. The shopping list comes next.",
     "logOut": "Log out",
     "loggingOut": "Logging out…"
+  },
+  "menu": {
+    "list": "List",
+    "shop": "Shop",
+    "trips": "Trips",
+    "settings": "Settings",
+    "menuLabel": "Main menu"
+  },
+  "screens": {
+    "shop": "Shopping",
+    "trips": "Trips",
+    "settings": "Settings"
   }
 }

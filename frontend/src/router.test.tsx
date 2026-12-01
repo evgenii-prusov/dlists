@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createAppRouter } from './router'
@@ -87,5 +87,34 @@ describe('logout', () => {
       '/api/auth/logout',
       expect.objectContaining({ method: 'POST' }),
     )
+  })
+})
+
+describe('app shell', () => {
+  it('shows the bottom menu on every signed-in screen with the current page marked', async () => {
+    mockApi(user)
+    renderAt('/shop')
+    const menu = await screen.findByRole('navigation', { name: 'Main menu' })
+    expect(within(menu).getByRole('link', { name: 'List' })).toHaveAttribute('href', '/')
+    expect(within(menu).getByRole('link', { name: 'Shop' })).toHaveAttribute('aria-current', 'page')
+    expect(within(menu).getByRole('link', { name: 'Shop' })).toHaveAttribute('href', '/shop')
+    expect(within(menu).getByRole('link', { name: 'Trips' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('heading', { name: 'Shopping' })).toBeInTheDocument()
+  })
+
+  it('moves between screens from the menu', async () => {
+    mockApi(user)
+    const router = renderAt('/')
+    const menu = await screen.findByRole('navigation', { name: 'Main menu' })
+    await userEvent.click(within(menu).getByRole('link', { name: 'Settings' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'))
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+  })
+
+  it('still sends anonymous visitors away from every signed-in screen', async () => {
+    mockApi(null)
+    const router = renderAt('/trips')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'))
+    expect(screen.queryByRole('navigation', { name: 'Main menu' })).not.toBeInTheDocument()
   })
 })
