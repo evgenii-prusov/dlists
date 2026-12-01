@@ -1,0 +1,22 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-01T12:00:00Z"},
+  "title": "dlists — release 1.0 UI prototype",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "List", "is_interactive": true},
+    "Shopping.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "Shopping", "is_interactive": true},
+    "Trips.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "Trips", "is_interactive": true},
+    "Product.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "Product names", "is_interactive": true},
+    "Settings.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 844, "title": "Settings", "is_interactive": true},
+    "StoreOrder.dc.html": {"x": 2350, "y": 0, "w": 390, "h": 844, "title": "Store section order", "is_interactive": true},
+    "ListDesktop.dc.html": {"x": 0, "y": 1264, "w": 1440, "h": 900, "title": "List · desktop", "is_interactive": true, "expand": "fill"}
+  },
+  "order": ["Main.dc.html", "Shopping.dc.html", "Trips.dc.html", "Product.dc.html", "Settings.dc.html", "StoreOrder.dc.html", "ListDesktop.dc.html"],
+  "notes": {
+    "title": {"x": 0, "y": -300, "text": "dlists · release 1.0 · web app on a phone", "kind": "title1", "maxW": 2740},
+    "titleDesktop": {"x": 0, "y": 964, "text": "Desktop · the same list in a browser", "kind": "title1", "maxW": 1440}
+  },
+  "designSystems": []
+}

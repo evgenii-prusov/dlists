@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dlists — Trips</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2E6B45}a:hover{color:#1F4D31}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F6F5F0; color: #1B1E1A; font-family: Inter, system-ui, sans-serif; font-size: 15px; overflow: hidden">
+  <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Trips</h1>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; background: #FFFFFF; border: 1px solid #E3E1D9; border-radius: 14px">
+        <span style="font-family: Manrope, Inter, sans-serif; font-size: 22px; font-weight: 800">2</span>
+        <span style="font-size: 12px; color: #5E645C">this week</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; background: #FFFFFF; border: 1px solid #E3E1D9; border-radius: 14px">
+        <span style="font-family: Manrope, Inter, sans-serif; font-size: 22px; font-weight: 800">5</span>
+        <span style="font-size: 12px; color: #5E645C">in November</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; background: #FFFFFF; border: 1px solid #E3E1D9; border-radius: 14px">
+        <span style="font-family: Manrope, Inter, sans-serif; font-size: 22px; font-weight: 800">19 min</span>
+        <span style="font-size: 12px; color: #5E645C">average in store</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5E645C">November 2026</h2>
+    <sc-for list="{{trips}}" as="t" hint-placeholder-count="4">
+      <div style="background: #FFFFFF; border: 1px solid #E3E1D9; border-radius: 14px; overflow: hidden">
+        <button onClick="{{t.toggle}}" aria-expanded="{{t.expandedAttr}}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border: 0; background: #FFFFFF; font: inherit; text-align: left; color: #1B1E1A; cursor: pointer">
+          <span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #F0EEE8; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1">
+            <span style="font-size: 11px; color: #5E645C">{{t.dow}}</span>
+            <span style="font-weight: 700">{{t.day}}</span>
+          </span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-weight: 600">{{t.store}} · {{t.count}} items</span>
+            <span style="font-size: 13px; color: #5E645C">{{t.shopper}} · {{t.time}} · {{t.minutes}} min</span>
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E645C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{t.chevron}}"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+        <sc-if value="{{t.expanded}}" hint-placeholder-val="{{ false }}">
+          <ul style="list-style: none; margin: 0; padding: 4px 14px 12px 70px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #F0EEE8">
+            <sc-for list="{{t.items}}" as="i" hint-placeholder-count="3">
+              <li style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding-top: 6px">
+                <span>{{i.name}}</span>
+                <span style="color: #5E645C; font-variant-numeric: tabular-nums">{{i.qty}}</span>
+              </li>
+            </sc-for>
+            <li style="font-size: 12px; color: #5E645C; padding-top: 6px">{{t.closed}}</li>
+          </ul>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Main" style="display: flex; height: 64px; background: #FFFFFF; border-top: 1px solid #E3E1D9">
+    <a href="Main.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5E645C; font-size: 11px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg>
+      List
+    </a>
+    <a href="Shopping.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5E645C; font-size: 11px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"></path><circle cx="10" cy="20.5" r="1.2"></circle><circle cx="17" cy="20.5" r="1.2"></circle></svg>
+      Shop
+    </a>
+    <a href="Trips.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #2E6B45; font-size: 11px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+      Trips
+    </a>
+    <a href="Settings.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5E645C; font-size: 11px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
+      Settings
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var TRIPS = [
+  { id: 1, dow: 'Sat', day: '28', store: 'EDEKA', time: '10:42', minutes: 26, closed: 'finished by hand',
+    items: [['Яблоки зелёные', 'you', '4 шт'], ['Яблоки красные', 'you', '10 шт'], ['Огурцы', 'you', '1 шт'], ['Молоко', 'both', '1 л'], ['Сливочное масло', 'partner', '2 шт'], ['Кефир', 'you', '1 л'], ['Яйца', 'partner', '10 шт'], ['Хлеб', 'you', '1 шт'], ['Leberkäse', 'partner', '300 г']] },
+  { id: 2, dow: 'Wed', day: '25', store: 'EDEKA', time: '18:15', minutes: 11, closed: 'closed automatically',
+    items: [['Молоко', 'partner', '2 л'], ['Бананы', 'partner', '1 кг'], ['Хлеб', 'partner', '1 шт'], ['Помидоры', 'partner', '500 г']] },
+  { id: 3, dow: 'Sat', day: '21', store: 'Aldi', time: '11:05', minutes: 18, closed: 'finished by hand',
+    items: [['Грецкие орехи', 'you', '200 г'], ['Оливковое масло', 'you', '1 шт'], ['Яблоки зелёные', 'you', '6 шт'], ['Сливочное масло', 'you', '1 шт'], ['Кефир', 'you', '2 л'], ['Яйца', 'you', '10 шт'], ['Чай', 'you', '']] },
+  { id: 4, dow: 'Thu', day: '19', store: 'dm', time: '17:40', minutes: 6, closed: 'closed automatically',
+    items: [['Мыло', 'partner', '2 шт'], ['Зубная паста', 'partner', '1 шт']] },
+  { id: 5, dow: 'Sat', day: '14', store: 'EDEKA', time: '10:20', minutes: 34, closed: 'finished by hand',
+    items: [['Яблоки красные', 'you', '8 шт'], ['Огурцы', 'you', '2 шт'], ['Помидоры', 'you', '500 г'], ['Молоко', 'you', '2 л'], ['Кефир', 'you', '1 л'], ['Яйца', 'you', '10 шт'], ['Хлеб', 'you', '1 шт'], ['Брецели', 'you', '4 шт'], ['Кофе', 'you', '500 г'], ['Овсяное молоко', 'partner', '1 л'], ['Бананы', 'partner', '1 кг'], ['Сливочное масло', 'you', '1 шт']] }
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: 1 };
+  }
+  renderVals() {
+    var self = this;
+    return {
+      trips: TRIPS.map(function (t) {
+        var expanded = self.state.open === t.id;
+        var who = {};
+        t.items.forEach(function (x) { if (x[1] === 'both') { who.you = who.partner = true; } else { who[x[1]] = true; } });
+        var shopper = who.you && who.partner ? 'Both of you' : (who.you ? 'You' : 'Partner');
+        return {
+          shopper: shopper,
+          dow: t.dow, day: t.day, store: t.store, time: t.time, minutes: t.minutes, closed: t.closed,
+          count: t.items.length, expanded: expanded, expandedAttr: expanded ? 'true' : 'false',
+          chevron: expanded ? 'rotate(90deg)' : 'none',
+          closed: t.closed.charAt(0).toUpperCase() + t.closed.slice(1),
+          items: t.items.map(function (x) { return { name: x[0], qty: x[2] }; }),
+          toggle: function () { self.setState({ open: expanded ? 0 : t.id }); }
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dlists — Store section order</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2E6B45}a:hover{color:#1F4D31}
+button:disabled{opacity:0.35;cursor:default}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F6F5F0; color: #1B1E1A; font-family: Inter, system-ui, sans-serif; font-size: 15px; overflow: hidden">
+  <div style="padding: 12px 12px 4px">
+    <a href="Settings.dc.html" style="display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; text-decoration: none; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      Settings
+    </a>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Section order</h1>
+      <p style="margin: 0; font-size: 14px; color: #5E645C">The order you walk through the store. The shopping view follows it.</p>
+    </div>
+
+    <div role="group" aria-label="Store" style="display: flex; flex-wrap: wrap; gap: 6px">
+      <button aria-pressed="true" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #2E6B45; background: #2E6B45; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">EDEKA · default</button>
+      <button aria-pressed="false" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #E3E1D9; background: #FFFFFF; color: #1B1E1A; font: inherit; font-size: 14px">Aldi</button>
+      <button aria-pressed="false" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #E3E1D9; background: #FFFFFF; color: #1B1E1A; font: inherit; font-size: 14px">Lidl</button>
+      <button aria-pressed="false" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #E3E1D9; background: #FFFFFF; color: #1B1E1A; font: inherit; font-size: 14px">dm</button>
+      <button style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px dashed #9AA096; background: transparent; color: #2E6B45; font: inherit; font-size: 14px; font-weight: 600">+ Store</button>
+    </div>
+
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E3E1D9; border-radius: 14px; overflow: hidden">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <li style="display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 4px 4px 4px 14px; border-top: {{r.border}}">
+          <span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px; background: #F0EEE8; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{r.pos}}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-weight: 500">{{r.name}}</span>
+            <span style="font-size: 12px; color: #5E645C">{{r.others}}</span>
+          </span>
+          <button onClick="{{r.up}}" disabled="{{r.isFirst}}" aria-label="{{r.upLabel}}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: #1B1E1A; border-radius: 10px; cursor: pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
+          </button>
+          <button onClick="{{r.down}}" disabled="{{r.isLast}}" aria-label="{{r.downLabel}}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: #1B1E1A; border-radius: 10px; cursor: pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+        </li>
+      </sc-for>
+    </ol>
+    <p style="margin: -8px 0 0; font-size: 13px; color: #5E645C">«Другое» always comes last in the shopping view.</p>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5E645C">Keyword rules</h2>
+      <div style="display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E3E1D9; border-radius: 14px; overflow: hidden; font-size: 14px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px"><code style="font-family: ui-monospace, Menlo, monospace">молок*, kefir, milch*</code><span style="color: #5E645C">→ Молочка и яйца</span></div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid #F0EEE8"><code style="font-family: ui-monospace, Menlo, monospace">*орех*, *nuss*</code><span style="color: #5E645C">→ Орехи</span></div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid #F0EEE8"><code style="font-family: ui-monospace, Menlo, monospace">хлеб*, brot*, brez*</code><span style="color: #5E645C">→ Хлеб</span></div>
+        <button style="min-height: 48px; border: 0; border-top: 1px solid #F0EEE8; background: #FAFAF7; font: inherit; font-weight: 600; color: #2E6B45; cursor: pointer">+ Add rule</button>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var SECTIONS = {
+  veg: { ru: 'Овощи и фрукты', others: 'Obst & Gemüse · Fruit & veg' },
+  nuts: { ru: 'Орехи', others: 'Nüsse · Nuts' },
+  dairy: { ru: 'Молочка и яйца', others: 'Molkerei & Eier · Dairy & eggs' },
+  bread: { ru: 'Хлеб', others: 'Brot · Bread' },
+  hot: { ru: 'Чай, кофе, какао', others: 'Tee, Kaffee, Kakao · Tea, coffee, cocoa' },
+  other: { ru: 'Другое', others: 'Sonstiges · Other' }
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { order: ['veg', 'nuts', 'dairy', 'bread', 'hot', 'other'] };
+  }
+  renderVals() {
+    var self = this;
+    var order = this.state.order;
+    var move = function (i, d) {
+      return function () {
+        var o = self.state.order.slice();
+        var j = i + d;
+        if (j < 0 || j >= o.length) return;
+        var t = o[i]; o[i] = o[j]; o[j] = t;
+        self.setState({ order: o });
+      };
+    };
+    return {
+      rows: order.map(function (id, i) {
+        var s = SECTIONS[id];
+        return {
+          pos: i + 1, name: s.ru, others: s.others,
+          border: i ? '1px solid #F0EEE8' : '0',
+          isFirst: i === 0, isLast: i === order.length - 1,
+          upLabel: 'Move ' + s.ru + ' up', downLabel: 'Move ' + s.ru + ' down',
+          up: move(i, -1), down: move(i, 1)
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
