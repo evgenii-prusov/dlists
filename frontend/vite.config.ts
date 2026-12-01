@@ -12,7 +12,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       // Not 8010 (dtasks) or 8000 (other sibling projects).
-      // Keep in sync with playwright.config.ts (and the Makefile, once it exists).
+      // Keep in sync with playwright.config.ts and the Makefile.
       '/api': 'http://localhost:8020',
     },
   },

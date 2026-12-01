@@ -18,6 +18,8 @@ dist/
 # Local data
 *.sqlite
 *.sqlite3
+*.sqlite-shm
+*.sqlite-wal
 *.db
 data/
 
@@ -34,3 +36,6 @@ data/
 
 # Litestar server-side session files
 .sessions/
+
+# make start: pid files and logs
+.run/
