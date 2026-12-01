@@ -7,6 +7,8 @@ class UserOut(msgspec.Struct):
     id: int
     email: str
     household_id: int
+    ui_language: str
+    item_language: str
 
 
 class SignupPayload(msgspec.Struct):
@@ -44,6 +46,7 @@ class ListItemOut(msgspec.Struct):
     id: int
     product_id: int
     name: str
+    name_language: str
     name_is_fallback: bool
     quantity: float | None
     unit: str | None

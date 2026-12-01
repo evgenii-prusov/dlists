@@ -39,5 +39,19 @@
     "shop": "Einkauf",
     "trips": "Fahrten",
     "settings": "Einstellungen"
+  },
+  "list": {
+    "title": "Liste",
+    "count_one": "{{count}} Artikel",
+    "count_other": "{{count}} Artikel",
+    "addLabel": "Artikel hinzufügen",
+    "addPlaceholder": "Hinzufügen: Milch, Brot, Äpfel…",
+    "add": "Hinzufügen",
+    "added": "{{name}} hinzugefügt",
+    "alreadyOnList": "{{name}} steht schon auf der Liste",
+    "removed": "{{name}} entfernt",
+    "remove": "{{name}} entfernen",
+    "empty": "Die Liste ist leer. Trage oben ein, was du brauchst.",
+    "goShopping": "Einkaufen"
   }
 }

@@ -39,5 +39,19 @@
     "shop": "Shopping",
     "trips": "Trips",
     "settings": "Settings"
+  },
+  "list": {
+    "title": "List",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "addLabel": "Add an item",
+    "addPlaceholder": "Add: milk, bread, apples…",
+    "add": "Add",
+    "added": "Added {{name}}",
+    "alreadyOnList": "{{name}} is already on the list",
+    "removed": "Removed {{name}}",
+    "remove": "Remove {{name}}",
+    "empty": "The list is empty. Add what you need above.",
+    "goShopping": "Go shopping"
   }
 }

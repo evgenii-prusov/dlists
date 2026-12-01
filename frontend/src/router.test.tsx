@@ -21,6 +21,9 @@ function mockApi(initialUser: User | null) {
     if (url.includes('/api/auth/me')) {
       return user ? json(user) : json({ detail: 'Unauthorized' }, 401)
     }
+    if (url.includes('/api/list')) {
+      return json({ items: [] })
+    }
     if (url.includes('/api/auth/logout')) {
       user = null
       return new Response(null, { status: 204 })
@@ -40,7 +43,13 @@ function renderAt(path: string) {
   return router
 }
 
-const user: User = { id: 1, email: 'user@example.com', household_id: 1 }
+const user: User = {
+  id: 1,
+  email: 'user@example.com',
+  household_id: 1,
+  ui_language: 'en',
+  item_language: 'ru',
+}
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -53,12 +62,12 @@ describe('route guard', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'))
   })
 
-  it('renders the hello page for an authenticated user', async () => {
+  it('renders the list page for an authenticated user', async () => {
     mockApi(user)
     const router = renderAt('/')
 
     expect(
-      await screen.findByRole('heading', { name: 'Hello, user@example.com' }),
+      await screen.findByRole('heading', { name: 'List' }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
   })
@@ -68,7 +77,7 @@ describe('route guard', () => {
     const router = renderAt('/welcome')
 
     expect(
-      await screen.findByRole('heading', { name: 'Hello, user@example.com' }),
+      await screen.findByRole('heading', { name: 'List' }),
     ).toBeInTheDocument()
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
@@ -77,7 +86,7 @@ describe('route guard', () => {
 describe('logout', () => {
   it('ends the session and returns to /welcome', async () => {
     const fetchMock = mockApi(user)
-    const router = renderAt('/')
+    const router = renderAt('/settings')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Log out' }))
 
