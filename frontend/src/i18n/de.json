@@ -27,5 +27,17 @@
     "body": "Du bist angemeldet. Als Nächstes kommt die Einkaufsliste.",
     "logOut": "Abmelden",
     "loggingOut": "Abmeldung läuft…"
+  },
+  "menu": {
+    "list": "Liste",
+    "shop": "Einkauf",
+    "trips": "Fahrten",
+    "settings": "Einstellungen",
+    "menuLabel": "Hauptmenü"
+  },
+  "screens": {
+    "shop": "Einkauf",
+    "trips": "Fahrten",
+    "settings": "Einstellungen"
   }
 }

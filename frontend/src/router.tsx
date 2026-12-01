@@ -9,6 +9,8 @@ import {
 } from '@tanstack/react-router'
 import { HelloView } from './views/HelloView'
 import { WelcomeView } from './views/WelcomeView'
+import { PlaceholderView } from './views/PlaceholderView'
+import { AppShell } from './components/AppShell'
 import { currentUserQueryOptions } from './api/hooks'
 import { createQueryClient } from './queryClient'
 
@@ -44,13 +46,42 @@ const authedRoute = createRoute({
   },
 })
 
-const helloRoute = createRoute({
+// Signed-in screens share the bottom menu. '/' is still the hello page until the
+// list screen (dlists-23l.8) replaces it.
+const shellRoute = createRoute({
   getParentRoute: () => authedRoute,
+  id: 'shell',
+  component: AppShell,
+})
+
+const helloRoute = createRoute({
+  getParentRoute: () => shellRoute,
   path: '/',
   component: HelloView,
 })
 
-const routeTree = rootRoute.addChildren([welcomeRoute, authedRoute.addChildren([helloRoute])])
+const shopRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/shop',
+  component: () => <PlaceholderView titleKey="screens.shop" />,
+})
+
+const tripsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/trips',
+  component: () => <PlaceholderView titleKey="screens.trips" />,
+})
+
+const settingsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/settings',
+  component: () => <PlaceholderView titleKey="screens.settings" />,
+})
+
+const routeTree = rootRoute.addChildren([
+  welcomeRoute,
+  authedRoute.addChildren([shellRoute.addChildren([helloRoute, shopRoute, tripsRoute, settingsRoute])]),
+])
 
 export function createAppRouter(queryClient: QueryClient, history?: RouterHistory) {
   return createRouter({ routeTree, context: { queryClient }, history })
