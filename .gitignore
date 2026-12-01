@@ -25,3 +25,9 @@ data/
 .DS_Store
 .idea/
 .vscode/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
