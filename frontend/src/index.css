@@ -326,3 +326,41 @@ body {
 .mt-1 {
   margin-top: 4px;
 }
+
+/* ─── segmented control (docs/ui.md "Shared components") ─── */
+.segmented {
+  display: flex;
+  margin-top: 6px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--color-line-soft);
+}
+.segment {
+  flex: 1;
+  min-height: 40px;
+  padding-inline: 6px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.segment[aria-pressed="true"] {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(27, 30, 26, 0.18);
+}
+.space-y-3 > * + * {
+  margin-top: 12px;
+}
+.space-y-4 > * + * {
+  margin-top: 16px;
+}
+.mt-6 {
+  margin-top: 24px;
+}
+.mt-8 {
+  margin-top: 32px;
+}

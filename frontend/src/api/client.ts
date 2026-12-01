@@ -1,5 +1,7 @@
 import type {
   AddItemPayload,
+  Household,
+  MePayload,
   ListItem,
   ListResponse,
   LoginPayload,
@@ -70,6 +72,11 @@ export const api = {
   uncheckItem: (id: number) => request<ListItem>(`/api/list/items/${id}/uncheck`, { method: 'POST' }),
   currentTrip: () => request<{ trip: ShoppingTrip | null }>('/api/trips/current'),
   startTrip: () => request<ShoppingTrip>('/api/trips/start', { method: 'POST' }),
+  updateMe: (payload: MePayload) =>
+    request<User>('/api/me', { method: 'PATCH', body: JSON.stringify(payload) }),
+  household: () => request<Household>('/api/household'),
+  updateHousehold: (payload: { trip_idle_hours: 1 | 2 | 3 }) =>
+    request<Household>('/api/household', { method: 'PATCH', body: JSON.stringify(payload) }),
   finishTrip: (id: number) => request<{ kept: boolean }>(`/api/trips/${id}/finish`, { method: 'POST' }),
   addItem: (payload: AddItemPayload) =>
     requestWithStatus<ListItem>('/api/list/items', { method: 'POST', body: JSON.stringify(payload) }),

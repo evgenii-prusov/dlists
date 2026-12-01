@@ -76,5 +76,18 @@
     "staysOnList_one": "{{count}} nicht abgehakter Artikel bleibt auf der Liste",
     "staysOnList_other": "{{count}} nicht abgehakte Artikel bleiben auf der Liste",
     "seeTrips": "In den Einkäufen ansehen"
+  },
+  "settings": {
+    "yourLanguages": "Deine Sprachen",
+    "interface": "Oberfläche",
+    "itemNames": "Artikelnamen",
+    "itemHint": "Artikel werden auf {{language}} angezeigt.",
+    "household": "Haushalt",
+    "autoClose": "Einkauf automatisch beenden nach",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "members": "Mitglieder",
+    "you": "Du",
+    "partner": "Partner/in"
   }
 }

@@ -21,6 +21,7 @@ from .lists import add_item, get_list, remove_item, update_item
 from .models import Base, User
 from .schemas import HealthOut
 from .sections import section_handlers
+from .settings import settings_handlers
 from .trips import trip_handlers, trip_janitor
 
 
@@ -80,6 +81,7 @@ def create_app(frontend_dist: Path = FRONTEND_DIST) -> Litestar:
         remove_item,
         *section_handlers,
         *trip_handlers,
+        *settings_handlers,
     ]
     if frontend_dist.is_dir():
         # The SPA shell and its assets load before anyone logs in. Unmatched paths

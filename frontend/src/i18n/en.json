@@ -76,5 +76,18 @@
     "staysOnList_one": "{{count}} unchecked item stays on the list",
     "staysOnList_other": "{{count}} unchecked items stay on the list",
     "seeTrips": "See it in Trips"
+  },
+  "settings": {
+    "yourLanguages": "Your languages",
+    "interface": "Interface",
+    "itemNames": "Item names",
+    "itemHint": "Items are shown in {{language}}.",
+    "household": "Household",
+    "autoClose": "Close a trip automatically after",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "members": "Members",
+    "you": "You",
+    "partner": "Partner"
   }
 }

@@ -84,5 +84,20 @@
     "staysOnList_many": "{{count}} неотмеченных позиций остаются в списке",
     "staysOnList_other": "{{count}} неотмеченных позиций остаются в списке",
     "seeTrips": "Смотреть в походах"
+  },
+  "settings": {
+    "yourLanguages": "Твои языки",
+    "interface": "Интерфейс",
+    "itemNames": "Названия позиций",
+    "itemHint": "Позиции показываются на языке: {{language}}.",
+    "household": "Дом",
+    "autoClose": "Закрывать поход автоматически через",
+    "hours_one": "{{count}} ч",
+    "hours_few": "{{count}} ч",
+    "hours_many": "{{count}} ч",
+    "hours_other": "{{count}} ч",
+    "members": "Участники",
+    "you": "Ты",
+    "partner": "Партнёр"
   }
 }

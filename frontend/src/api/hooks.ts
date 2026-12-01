@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { api } from './client'
-import type { AddItemPayload, LoginPayload, SignupPayload } from './types'
+import type { AddItemPayload, LoginPayload, MePayload, SignupPayload } from './types'
 
 /** Session query, shared by useCurrentUser and the router's auth guards. */
 export const currentUserQueryOptions = queryOptions({
@@ -145,5 +145,35 @@ export function useFinishTrip() {
   return useMutation({
     mutationFn: (id: number) => api.finishTrip(id),
     onSettled: refresh,
+  })
+}
+
+export const householdQueryOptions = queryOptions({
+  queryKey: ['household'],
+  queryFn: api.household,
+  staleTime: 60_000,
+})
+
+export function useHousehold() {
+  return useQuery(householdQueryOptions)
+}
+
+export function useUpdateMe() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: MePayload) => api.updateMe(payload),
+    onSuccess: (user) => {
+      qc.setQueryData(['auth', 'me'], user)
+    },
+  })
+}
+
+export function useUpdateHousehold() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (trip_idle_hours: 1 | 2 | 3) => api.updateHousehold({ trip_idle_hours }),
+    onSuccess: (household) => {
+      qc.setQueryData(householdQueryOptions.queryKey, household)
+    },
   })
 }
