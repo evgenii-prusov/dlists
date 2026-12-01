@@ -17,6 +17,8 @@ COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY backend/ ./
+# Manual operator scripts (scripts/reset_password.py), run via docker compose exec.
+COPY scripts/ /app/scripts/
 # app/main.py looks for the SPA at <repo>/frontend/dist, i.e. /app/frontend/dist.
 COPY --from=frontend-build /src/frontend/dist /app/frontend/dist
 
