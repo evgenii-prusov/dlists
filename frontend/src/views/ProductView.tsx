@@ -27,6 +27,8 @@ export function ProductView() {
   const navigate = useNavigate()
   const router = useRouter()
   const [mergeInto, setMergeInto] = useState<number | null>(null)
+  // Asked in the page, not with window.confirm: in-app browsers on iOS answer "cancel" silently.
+  const [confirmMerge, setConfirmMerge] = useState(false)
   const [names, setNames] = useState<Record<ItemLanguage, string> | null>(null)
   const [section, setSection] = useState<number | null>(null)
   const [alias, setAlias] = useState('')
@@ -89,17 +91,15 @@ export function ProductView() {
     }))
     .sort((a, b) => a.name.localeCompare(b.name))
 
+  const mergeTarget = others.find((p) => p.id === mergeInto) ?? null
+
   function mergeNow() {
-    const into = others.find((p) => p.id === mergeInto)
-    if (!into || !window.confirm(t('product.mergeConfirm', { name: fallback, into: into.name }))) return
+    if (!mergeTarget) return
     run(async () => {
-      const kept = await merge.mutateAsync(into.id)
+      const kept = await merge.mutateAsync(mergeTarget.id)
       setMergeInto(null)
-      await navigate({
-        to: '/products/$productId',
-        params: { productId: String(kept.id) },
-        replace: true,
-      })
+      setConfirmMerge(false)
+      await navigate({ to: '/products/$productId', params: { productId: String(kept.id) }, replace: true })
     })
   }
 
@@ -208,7 +208,10 @@ export function ProductView() {
               className="input min-w-0 flex-1"
               aria-label={t('product.mergeInto')}
               value={mergeInto ?? ''}
-              onChange={(e) => setMergeInto(e.target.value ? Number(e.target.value) : null)}
+              onChange={(e) => {
+                setMergeInto(e.target.value ? Number(e.target.value) : null)
+                setConfirmMerge(false)
+              }}
             >
               <option value="">{t('product.mergeChoose')}</option>
               {others.map((p) => (
@@ -220,12 +223,25 @@ export function ProductView() {
             <button
               type="button"
               className="btn btn-secondary btn-inline"
-              disabled={mergeInto === null || merge.isPending}
-              onClick={mergeNow}
+              disabled={mergeTarget === null || confirmMerge}
+              onClick={() => setConfirmMerge(true)}
             >
               {t('product.mergeButton')}
             </button>
           </div>
+          {confirmMerge && mergeTarget ? (
+            <div className="card mt-3 px-4 py-3" role="group" aria-label={t('product.mergeButton')}>
+              <p className="text-sm">{t('product.mergeConfirm', { name: fallback, into: mergeTarget.name })}</p>
+              <div className="mt-3 flex gap-2">
+                <button type="button" className="btn btn-primary" disabled={merge.isPending} onClick={mergeNow}>
+                  {t('product.mergeYes')}
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => setConfirmMerge(false)}>
+                  {t('product.mergeCancel')}
+                </button>
+              </div>
+            </div>
+          ) : null}
         </>
       ) : null}
 

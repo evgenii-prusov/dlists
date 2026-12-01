@@ -130,6 +130,15 @@ async def test_idle_time_counts_from_the_start_when_nothing_is_checked(client: A
         assert await close_idle_trips(session, started + timedelta(hours=3)) == 1
 
 
+async def test_the_janitor_compares_with_a_zone_aware_now(client: AsyncTestClient, db) -> None:
+    # Prod crash: the janitor passes datetime.now(UTC), SQLite returns naive datetimes.
+    await client.post("/api/trips/start")
+    async with db() as session:
+        assert await close_idle_trips(session, datetime.now(UTC)) == 0
+    async with db() as session:
+        assert await close_idle_trips(session, datetime.now(UTC) + timedelta(hours=3)) == 1
+
+
 async def test_an_idle_empty_trip_is_discarded(client: AsyncTestClient, db) -> None:
     await client.post("/api/trips/start")
     trip = await _current(client)

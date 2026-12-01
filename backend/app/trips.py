@@ -32,6 +32,11 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+def _utc(moment: datetime) -> datetime:
+    """SQLite hands datetimes back without a zone; they are stored in UTC."""
+    return moment.replace(tzinfo=UTC) if moment.tzinfo is None else moment.astimezone(UTC)
+
+
 def _trip_out(trip: ShoppingTrip) -> ShoppingTripOut:
     return ShoppingTripOut(
         id=trip.id,
@@ -202,8 +207,8 @@ async def close_idle_trips(session: AsyncSession, now: datetime) -> int:
     )
     for trip in trips:
         household = await session.get(Household, trip.household_id)
-        idle_since = trip.last_check_off_at or trip.started_at
-        if now - idle_since >= timedelta(hours=household.trip_idle_hours):
+        idle_since = _utc(trip.last_check_off_at or trip.started_at)
+        if _utc(now) - idle_since >= timedelta(hours=household.trip_idle_hours):
             await _close_trip(session, trip, closed_by="auto", now=now)
             closed += 1
     await session.commit()
