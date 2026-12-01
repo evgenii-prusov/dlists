@@ -49,28 +49,37 @@ async def health(session: AsyncSession) -> Response[HealthOut]:
 FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
 
 
-def not_found_handler(request: Request, exc: NotFoundException) -> Response:
-    """Serve the SPA entry point for client-side routes."""
-    index = FRONTEND_DIST / "index.html"
-    if not request.url.path.startswith("/api") and index.is_file():
-        return Response(content=index.read_bytes(), media_type="text/html")
-    return Response(
-        content={"status_code": 404, "detail": exc.detail},
-        media_type="application/json",
-        status_code=404,
+def create_app(frontend_dist: Path = FRONTEND_DIST) -> Litestar:
+    def not_found_handler(request: Request, exc: NotFoundException) -> Response:
+        """Serve the SPA entry point for client-side routes."""
+        index = frontend_dist / "index.html"
+        if not request.url.path.startswith("/api") and index.is_file():
+            return Response(content=index.read_bytes(), media_type="text/html")
+        return Response(
+            content={"status_code": 404, "detail": exc.detail},
+            media_type="application/json",
+            status_code=404,
+        )
+
+    route_handlers: list = [auth_router, health]
+    if frontend_dist.is_dir():
+        # The SPA shell and its assets load before anyone logs in. Unmatched paths
+        # (SPA routes) also land here and fall through to not_found_handler.
+        route_handlers.append(
+            create_static_files_router(
+                path="/", directories=[frontend_dist], html_mode=True, opt={"exclude_from_auth": True}
+            )
+        )
+
+    return Litestar(
+        route_handlers=route_handlers,
+        dependencies={"session": db.provide_session, "user": provide_user},
+        lifespan=[lifespan],
+        on_app_init=[session_auth.on_app_init],
+        stores={"sessions": session_store()},
+        cors_config=CORSConfig(allow_origins=["http://localhost:5173"]),
+        exception_handlers={NotFoundException: not_found_handler},
     )
 
 
-route_handlers: list = [auth_router, health]
-if FRONTEND_DIST.is_dir():
-    route_handlers.append(create_static_files_router(path="/", directories=[FRONTEND_DIST], html_mode=True))
-
-app = Litestar(
-    route_handlers=route_handlers,
-    dependencies={"session": db.provide_session, "user": provide_user},
-    lifespan=[lifespan],
-    on_app_init=[session_auth.on_app_init],
-    stores={"sessions": session_store()},
-    cors_config=CORSConfig(allow_origins=["http://localhost:5173"]),
-    exception_handlers={NotFoundException: not_found_handler},
-)
+app = create_app()
