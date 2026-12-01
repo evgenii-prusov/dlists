@@ -82,6 +82,8 @@ describe('product page', () => {
     await userEvent.type(screen.getByLabelText(/Deutsch/), 'Milch')
     await userEvent.click(save)
     await waitFor(() => expect(patches).toEqual([{ name_ru: 'Молоко', name_de: 'Milch', name_en: '' }]))
+    // After saving, the catalog is shown again.
+    expect(await screen.findByRole('heading', { name: 'Catalog' })).toBeInTheDocument()
   })
 
   it('adds and removes other names', async () => {

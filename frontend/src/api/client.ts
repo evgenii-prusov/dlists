@@ -1,4 +1,4 @@
-import type { CatalogProduct } from "../search";
+import type { CatalogProduct } from '../search'
 import type {
   ProductDetail,
   ProductPatch,
@@ -15,13 +15,13 @@ import type {
   ShoppingTrip,
   SignupPayload,
   User,
-} from "./types";
+} from './types'
 
 export class ApiError extends Error {
-  status: number;
+  status: number
   constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
+    super(message)
+    this.status = status
   }
 }
 
@@ -29,148 +29,98 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     ...init,
     headers: {
-      "content-type": "application/json",
+      'content-type': 'application/json',
       ...init?.headers,
     },
-  });
+  })
   if (!res.ok) {
-    let detail = res.statusText;
+    let detail = res.statusText
     try {
-      const body = await res.json();
-      if (body?.detail) detail = body.detail;
+      const body = await res.json()
+      if (body?.detail) detail = body.detail
     } catch {
       /* non-JSON error body */
     }
-    throw new ApiError(res.status, detail);
+    throw new ApiError(res.status, detail)
   }
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+  if (res.status === 204) return undefined as T
+  return res.json() as Promise<T>
 }
 
 /** Adds ?store_id= (or &store_id=) when a store is chosen; otherwise the default store is used. */
 function withStore(path: string, storeId?: number): string {
-  if (storeId === undefined) return path;
-  return `${path}${path.includes("?") ? "&" : "?"}store_id=${storeId}`;
+  if (storeId === undefined) return path
+  return `${path}${path.includes('?') ? '&' : '?'}store_id=${storeId}`
 }
 
 /** Like request, but also reports whether the server created something (201) or merged (200). */
-async function requestWithStatus<T>(
-  url: string,
-  init?: RequestInit,
-): Promise<{ data: T; status: number }> {
+async function requestWithStatus<T>(url: string, init?: RequestInit): Promise<{ data: T; status: number }> {
   const res = await fetch(url, {
     ...init,
-    headers: { "content-type": "application/json", ...init?.headers },
-  });
+    headers: { 'content-type': 'application/json', ...init?.headers },
+  })
   if (!res.ok) {
-    let detail = res.statusText;
+    let detail = res.statusText
     try {
-      const body = await res.json();
-      if (body?.detail) detail = body.detail;
+      const body = await res.json()
+      if (body?.detail) detail = body.detail
     } catch {
       /* non-JSON error body */
     }
-    throw new ApiError(res.status, detail);
+    throw new ApiError(res.status, detail)
   }
-  return { data: (await res.json()) as T, status: res.status };
+  return { data: (await res.json()) as T, status: res.status }
 }
 
 export const api = {
-  authMe: () => request<User>("/api/auth/me"),
+  authMe: () => request<User>('/api/auth/me'),
   signup: (payload: SignupPayload) =>
-    request<User>("/api/auth/signup", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    request<User>('/api/auth/signup', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload: LoginPayload) =>
-    request<User>("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  logout: () => request<void>("/api/auth/logout", { method: "POST" }),
-  list: () => request<ListResponse>("/api/list"),
-  catalog: () => request<{ products: CatalogProduct[] }>("/api/catalog"),
+    request<User>('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
+  list: () => request<ListResponse>('/api/list'),
+  catalog: () => request<{ products: CatalogProduct[] }>('/api/catalog'),
   shoppingList: (storeId?: number) =>
-    request<ListResponse>(withStore("/api/list?include_checked=true", storeId)),
+    request<ListResponse>(withStore('/api/list?include_checked=true', storeId)),
   checkItem: (id: number, storeId?: number) =>
-    request<ShoppingTrip>(withStore(`/api/list/items/${id}/check`, storeId), {
-      method: "POST",
-    }),
-  uncheckItem: (id: number) =>
-    request<ListItem>(`/api/list/items/${id}/uncheck`, { method: "POST" }),
+    request<ShoppingTrip>(withStore(`/api/list/items/${id}/check`, storeId), { method: 'POST' }),
+  uncheckItem: (id: number) => request<ListItem>(`/api/list/items/${id}/uncheck`, { method: 'POST' }),
   currentTrip: (storeId?: number) =>
-    request<{ trip: ShoppingTrip | null }>(
-      withStore("/api/trips/current", storeId),
-    ),
+    request<{ trip: ShoppingTrip | null }>(withStore('/api/trips/current', storeId)),
   startTrip: (storeId?: number) =>
-    request<ShoppingTrip>(withStore("/api/trips/start", storeId), {
-      method: "POST",
-    }),
-  stores: () => request<Store[]>("/api/stores"),
+    request<ShoppingTrip>(withStore('/api/trips/start', storeId), { method: 'POST' }),
+  stores: () => request<Store[]>('/api/stores'),
   createStore: (name: string) =>
-    request<Store>("/api/stores", {
-      method: "POST",
-      body: JSON.stringify({ name }),
-    }),
+    request<Store>('/api/stores', { method: 'POST', body: JSON.stringify({ name }) }),
   setDefaultStore: (id: number) =>
-    request<Store>(`/api/stores/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ is_default: true }),
-    }),
-  storeSections: (id: number) =>
-    request<number[]>(`/api/stores/${id}/sections`),
+    request<Store>(`/api/stores/${id}`, { method: 'PATCH', body: JSON.stringify({ is_default: true }) }),
+  storeSections: (id: number) => request<number[]>(`/api/stores/${id}/sections`),
   setStoreSections: (id: number, sectionIds: number[]) =>
     request<number[]>(`/api/stores/${id}/sections`, {
-      method: "PUT",
+      method: 'PUT',
       body: JSON.stringify({ section_ids: sectionIds }),
     }),
-  sections: () => request<SectionInfo[]>("/api/sections"),
+  sections: () => request<SectionInfo[]>('/api/sections'),
   product: (id: number) => request<ProductDetail>(`/api/products/${id}`),
   updateProduct: (id: number, payload: ProductPatch) =>
-    request<ProductDetail>(`/api/products/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    }),
+    request<ProductDetail>(`/api/products/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   mergeProduct: (id: number, intoId: number) =>
-    request<ProductDetail>(`/api/products/${id}/merge`, {
-      method: "POST",
-      body: JSON.stringify({ into_id: intoId }),
-    }),
-  rules: () => request<SectionRule[]>("/api/section-rules"),
+    request<ProductDetail>(`/api/products/${id}/merge`, { method: 'POST', body: JSON.stringify({ into_id: intoId }) }),
+  rules: () => request<SectionRule[]>('/api/section-rules'),
   createRule: (payload: { pattern: string; section_id: number }) =>
-    request<SectionRule>("/api/section-rules", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  deleteRule: (id: number) =>
-    request<void>(`/api/section-rules/${id}`, { method: "DELETE" }),
+    request<SectionRule>('/api/section-rules', { method: 'POST', body: JSON.stringify(payload) }),
+  deleteRule: (id: number) => request<void>(`/api/section-rules/${id}`, { method: 'DELETE' }),
   updateMe: (payload: MePayload) =>
-    request<User>("/api/me", {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    }),
-  household: () => request<Household>("/api/household"),
+    request<User>('/api/me', { method: 'PATCH', body: JSON.stringify(payload) }),
+  household: () => request<Household>('/api/household'),
   updateHousehold: (payload: { trip_idle_hours: 1 | 2 | 3 }) =>
-    request<Household>("/api/household", {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    }),
-  trips: () => request<TripsResponse>("/api/trips"),
-  finishTrip: (id: number) =>
-    request<{ kept: boolean }>(`/api/trips/${id}/finish`, { method: "POST" }),
+    request<Household>('/api/household', { method: 'PATCH', body: JSON.stringify(payload) }),
+  trips: () => request<TripsResponse>('/api/trips'),
+  finishTrip: (id: number) => request<{ kept: boolean }>(`/api/trips/${id}/finish`, { method: 'POST' }),
   addItem: (payload: AddItemPayload) =>
-    requestWithStatus<ListItem>("/api/list/items", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  updateItem: (
-    id: number,
-    payload: { quantity?: number; unit?: string; note?: string },
-  ) =>
-    request<ListItem>(`/api/list/items/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    }),
-  removeItem: (id: number) =>
-    request<void>(`/api/list/items/${id}`, { method: "DELETE" }),
-};
+    requestWithStatus<ListItem>('/api/list/items', { method: 'POST', body: JSON.stringify(payload) }),
+  updateItem: (id: number, payload: { quantity?: number; unit?: string; note?: string }) =>
+    request<ListItem>(`/api/list/items/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+  removeItem: (id: number) => request<void>(`/api/list/items/${id}`, { method: 'DELETE' }),
+}
