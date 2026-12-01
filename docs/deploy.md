@@ -95,8 +95,81 @@ curl -fsS https://dlists.dev/api/health
 
 ## Backups
 
-Not set up yet. The nightly SQLite backup with offsite sync is `dlists-bf5.13`.
-Until then the only copy of the data is the `dlists-data` volume on the VM.
+Every night at 03:30 UTC the `dlists-backup` systemd timer runs
+`scripts/backup_nightly.sh` on the VM:
+
+1. `backup_db.py` (inside the app container) takes a consistent snapshot of the
+   database with SQLite's online backup API, and prunes old ones. Snapshots are
+   named `dlists.YYYYMMDD_HHMMSS.sqlite` in the volume at `/data/db_backups`.
+   Retention: every daily snapshot for 30 days, one per ISO week up to 60 days,
+   then one per month.
+2. The snapshots are copied out of the `dlists-data` volume into
+   `~/dlists-backup-stage`.
+3. `backup_sync.sh` mirrors that folder to the shared OCI bucket at
+   `backups/dlists/db_backups` with rclone (same `ocibackup` remote as dtasks).
+   The bucket keeps deleted and overwritten objects for 30 days.
+
+Worst case, a restore loses up to one day of writes.
+
+### Install or update the timer (VM, once)
+
+```sh
+ssh oci 'cd ~/dlists && git pull --ff-only && sudo cp deploy/systemd/dlists-backup.* /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now dlists-backup.timer'
+```
+
+### Check and run
+
+```sh
+ssh oci 'systemctl list-timers dlists-backup.timer'        # next run
+ssh oci 'journalctl -u dlists-backup.service -n 50'       # last run output
+ssh oci '~/dlists/scripts/backup_nightly.sh'              # run now
+```
+
+### Restore
+
+Use this to replace the live database with a snapshot. Writes made after the
+snapshot are lost.
+
+1. List the snapshots. Offsite, or locally inside the container:
+   ```sh
+   ssh oci 'rclone ls ocibackup:backups/dlists/db_backups | tail -5'
+   ssh oci 'cd ~/dlists && docker compose exec -T app ls /data/db_backups'
+   ```
+2. Download the snapshot you want, for example:
+   ```sh
+   ssh oci 'mkdir -p ~/dlists-restore && rclone copy ocibackup:backups/dlists/db_backups/dlists.20261201_033000.sqlite ~/dlists-restore/'
+   ```
+3. Stop the app, then copy the snapshot over the live database:
+   ```sh
+   ssh oci 'cd ~/dlists && docker compose stop app && \
+     docker compose run --rm -T --no-deps --entrypoint sh -v ~/dlists-restore:/in:ro app \
+       -c "cp /in/dlists.20261201_033000.sqlite /data/dlists.sqlite && rm -f /data/dlists.sqlite-wal /data/dlists.sqlite-shm" && \
+     docker compose start app'
+   ```
+4. Check the health endpoint and log in.
+
+### Restore drill (done before real data; repeat after changes to the backup)
+
+The drill restores into a scratch volume, so the live database is not touched:
+
+```sh
+ssh oci 'docker volume create dlists-restore-drill && \
+  docker run --rm -v dlists-restore-drill:/data -v ~/dlists-restore:/in:ro --entrypoint sh ghcr.io/evgenii-prusov/dlists:latest \
+    -c "cp /in/dlists.20261201_033000.sqlite /data/dlists.sqlite && python -c \"import sqlite3; print(sqlite3.connect(\\\"/data/dlists.sqlite\\\").execute(\\\"pragma integrity_check\\\").fetchone())\""'
+```
+
+Then boot the app on that volume on a spare local port and check health:
+
+```sh
+ssh oci 'docker run -d --name dlists-restore-drill-app -p 127.0.0.1:8031:8000 -v dlists-restore-drill:/data \
+  -e DLISTS_INVITE_CODE=unused -e DLISTS_DB_PATH=/data/dlists.sqlite -e DLISTS_SESSION_DIR=/data/sessions \
+  ghcr.io/evgenii-prusov/dlists:latest && sleep 10 && curl -fsS http://127.0.0.1:8031/api/health'
+```
+
+Clean up afterwards: `docker rm -f dlists-restore-drill-app && docker volume rm dlists-restore-drill`.
+
+The drill on the dev host restored a local snapshot the same way: integrity
+check `ok`, the app booted, and a test account logged in.
 
 ## First-run smoke test (dlists-bf5.12)
 
