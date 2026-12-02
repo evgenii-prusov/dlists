@@ -178,8 +178,8 @@ class ShoppingList(Base):
     position: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # The store this list was last shopped in; the shopping view preselects it (R23).
     store_id: Mapped[int | None] = mapped_column(ForeignKey("stores.id"))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    archived_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class ListItem(Base):
