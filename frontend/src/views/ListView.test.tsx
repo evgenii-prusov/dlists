@@ -338,7 +338,7 @@ describe('several lists', () => {
 describe('links and notes (the Amazon list)', () => {
   const amazon = 'https://www.amazon.de/Anker-USB-C-Ladekabel/dp/B0EXAMPLE1'
 
-  it('pastes a copied link: the name comes from the URL and the link goes on the item', async () => {
+  it('pastes a copied link without filling the name; she types it', async () => {
     const api = fakeListApi()
     Object.defineProperty(navigator, 'clipboard', {
       value: { readText: vi.fn().mockResolvedValue(amazon) },
@@ -346,8 +346,12 @@ describe('links and notes (the Amazon list)', () => {
     })
     renderList()
     await userEvent.click(await screen.findByRole('button', { name: 'Paste link' }))
-    expect(screen.getByLabelText('Add an item')).toHaveValue('Anker USB C Ladekabel')
+    const box = screen.getByLabelText('Add an item')
+    expect(box).toHaveValue('')
+    expect(box).toHaveAttribute('placeholder', 'Name for this link')
     expect(screen.getByText('amazon.de')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
+    await userEvent.type(box, 'Anker USB C Ladekabel')
     await userEvent.click(screen.getByRole('button', { name: 'Add' }))
 
     expect(await screen.findByRole('link', { name: 'Open the link for Anker USB C Ladekabel' })).toHaveAttribute(
@@ -382,7 +386,7 @@ describe('links and notes (the Amazon list)', () => {
     )
   })
 
-  it('asks for a name when a short link has no words', async () => {
+  it('pasting a link into the box also leaves the name empty', async () => {
     fakeListApi()
     renderList()
     const box = await screen.findByLabelText('Add an item')
