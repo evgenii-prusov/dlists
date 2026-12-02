@@ -42,12 +42,22 @@ export interface ListGroup {
   items: ListItem[]
 }
 
+/** A named list (R17): groceries, online… */
+export interface ShoppingList {
+  id: number
+  name: string
+  store_id: number | null
+  open_items: number
+}
+
 export interface ListResponse {
+  list_id: number
   store_id: number
   groups: ListGroup[]
 }
 
 export interface AddItemPayload {
+  list_id?: number
   text?: string
   product_id?: number
   quantity?: number

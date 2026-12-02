@@ -6,14 +6,18 @@ import type { ItemLanguage, ListItem } from '../api/types'
 import { useAddItem, useCatalog, useCurrentUser, useList, useRemoveItem } from '../api/hooks'
 import { searchCatalog, type Suggestion } from '../search'
 import { formatQuantity, splitQuantity } from '../units'
+import { ListPicker } from '../components/ListPicker'
+import { useCurrentList } from '../currentList'
 
 type Toast = { kind: 'added' | 'already' | 'removed'; name: string } | null
 
-/** The shared list (docs/ui.md "List"): add box, items, remove by hand. */
+/** The shared lists (docs/ui.md "List"): list chips, add box, items, remove by hand. */
 export function ListView() {
   const { t } = useTranslation()
   const { data: user } = useCurrentUser()
-  const { data, error, isPending } = useList()
+  const { list } = useCurrentList()
+  const listId = list?.id
+  const { data, error, isPending } = useList(listId)
   const add = useAddItem()
   const remove = useRemoveItem()
   const catalog = useCatalog()
@@ -40,7 +44,7 @@ export function ListView() {
     if (!name) return
     setActionError(null)
     try {
-      const { data: item, status } = await add.mutateAsync({ text: name })
+      const { data: item, status } = await add.mutateAsync({ text: name, list_id: listId })
       setToast({ kind: status === 200 ? 'already' : 'added', name: item.name })
       setText('')
     } catch (err) {
@@ -57,6 +61,7 @@ export function ListView() {
     setActionError(null)
     try {
       const { data: item, status } = await add.mutateAsync({
+        list_id: listId,
         product_id: suggestion.product.id,
         ...(typed.quantity !== null ? { quantity: typed.quantity, unit: typed.unit ?? undefined } : {}),
       })
@@ -80,7 +85,8 @@ export function ListView() {
   return (
     <main className="page pt-10 pb-6">
       <h1 className="screen-title">{t('list.title')}</h1>
-      <p className="mt-1 text-muted">{t('list.count', { count })}</p>
+      <ListPicker onChange={() => setText('')} />
+      <p className="mt-3 text-muted">{t('list.count', { count })}</p>
 
       <form onSubmit={onAdd} className="relative mt-5 flex items-center gap-2">
         <label htmlFor="add-item" className="sr-only">

@@ -21,8 +21,9 @@ function mockApi(initialUser: User | null) {
     if (url.includes('/api/auth/me')) {
       return user ? json(user) : json({ detail: 'Unauthorized' }, 401)
     }
+    if (url.endsWith('/api/lists')) return json([{ id: 1, name: 'Groceries', store_id: null, open_items: 0 }])
     if (url.includes('/api/list')) {
-      return json({ items: [] })
+      return json({ list_id: 1, store_id: 1, groups: [] })
     }
     if (url.includes('/api/auth/logout')) {
       user = null

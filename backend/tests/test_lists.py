@@ -120,3 +120,83 @@ async def test_a_quantity_in_the_text_goes_on_the_item_not_the_name(client: Asyn
 async def test_an_exact_name_with_a_number_is_kept(client: AsyncTestClient) -> None:
     item = (await client.post("/api/list/items", json={"text": "Молоко 3,5%"})).json()
     assert item["name"] == "Молоко 3,5%" and item["quantity"] is None
+
+
+# R17: named lists (groceries, online…)
+
+
+async def test_the_first_list_is_made_on_first_use(client: AsyncTestClient) -> None:
+    lists = (await client.get("/api/lists")).json()
+    assert [sl["name"] for sl in lists] == ["Groceries"]  # named in the interface language (en)
+    assert lists[0]["open_items"] == 0
+    assert (await client.get("/api/list")).json()["list_id"] == lists[0]["id"]
+
+
+async def test_items_stay_on_their_own_list(client: AsyncTestClient) -> None:
+    groceries = (await client.get("/api/lists")).json()[0]
+    online = (await client.post("/api/lists", json={"name": " Online "})).json()
+    assert online["name"] == "Online"
+    await client.post("/api/list/items", json={"text": "Молоко"})
+    await client.post("/api/list/items", json={"text": "Батарейки", "list_id": online["id"]})
+    assert [i["name"] for i in flat(await client.get("/api/list"))] == ["Молоко"]
+    on_online = flat(await client.get(f"/api/list?list_id={online['id']}"))
+    assert [i["name"] for i in on_online] == ["Батарейки"]
+    counts = {sl["id"]: sl["open_items"] for sl in (await client.get("/api/lists")).json()}
+    assert counts == {groceries["id"]: 1, online["id"]: 1}
+
+
+async def test_one_open_item_per_product_per_list(client: AsyncTestClient) -> None:
+    online = (await client.post("/api/lists", json={"name": "Online"})).json()
+    first = await client.post("/api/list/items", json={"text": "Мыло"})
+    other = await client.post("/api/list/items", json={"text": "мыло", "list_id": online["id"]})
+    assert other.status_code == 201  # a new line on the other list
+    assert other.json()["id"] != first.json()["id"]
+    again = await client.post("/api/list/items", json={"text": "мыло", "list_id": online["id"]})
+    assert again.status_code == 200 and again.json()["id"] == other.json()["id"]
+
+
+async def test_lists_can_be_renamed(client: AsyncTestClient) -> None:
+    groceries = (await client.get("/api/lists")).json()[0]
+    resp = await client.patch(f"/api/lists/{groceries['id']}", json={"name": "Продукты"})
+    assert resp.status_code == 200 and resp.json()["name"] == "Продукты"
+    assert (await client.patch(f"/api/lists/{groceries['id']}", json={"name": "  "})).status_code == 400
+
+
+async def test_only_an_empty_list_can_be_archived_and_never_the_last(client: AsyncTestClient) -> None:
+    groceries = (await client.get("/api/lists")).json()[0]
+    online = (await client.post("/api/lists", json={"name": "Online"})).json()
+    item = (await client.post("/api/list/items", json={"text": "Кабель", "list_id": online["id"]})).json()
+    assert (await client.patch(f"/api/lists/{online['id']}", json={"archived": True})).status_code == 409
+    await client.delete(f"/api/list/items/{item['id']}")
+    assert (await client.patch(f"/api/lists/{online['id']}", json={"archived": True})).status_code == 200
+    assert [sl["id"] for sl in (await client.get("/api/lists")).json()] == [groceries["id"]]
+    archived_add = await client.post("/api/list/items", json={"text": "Кабель", "list_id": online["id"]})
+    assert archived_add.status_code == 409
+    last = await client.patch(f"/api/lists/{groceries['id']}", json={"archived": True})
+    assert last.status_code == 409
+
+
+async def test_a_list_remembers_the_store_it_was_shopped_in(client: AsyncTestClient) -> None:
+    online = (await client.post("/api/lists", json={"name": "Online"})).json()
+    amazon = (await client.post("/api/stores", json={"name": "Amazon"})).json()
+    item = (await client.post("/api/list/items", json={"text": "Кабель", "list_id": online["id"]})).json()
+    await client.post(f"/api/list/items/{item['id']}/check?store_id={amazon['id']}")
+    lists = {sl["id"]: sl for sl in (await client.get("/api/lists")).json()}
+    assert lists[online["id"]]["store_id"] == amazon["id"]
+    shown = (await client.get(f"/api/list?list_id={online['id']}&include_checked=true")).json()
+    assert shown["store_id"] == amazon["id"]
+    assert (await client.get("/api/list")).json()["store_id"] != amazon["id"]  # other lists keep the default
+
+
+async def test_both_of_us_see_the_same_lists(client: AsyncTestClient, anon_client: AsyncTestClient) -> None:
+    online = (await client.post("/api/lists", json={"name": "Online"})).json()
+    await client.post("/api/list/items", json={"text": "Кабель", "list_id": online["id"]})
+    await signup(anon_client, "partner@example.invalid")
+    assert [sl["name"] for sl in (await anon_client.get("/api/lists")).json()] == ["Groceries", "Online"]
+    shown = flat(await anon_client.get(f"/api/list?list_id={online['id']}"))
+    assert [i["name"] for i in shown] == ["Кабель"]
+
+
+async def test_an_unknown_list_is_not_found(client: AsyncTestClient) -> None:
+    assert (await client.get("/api/list?list_id=999")).status_code == 404
+    assert (await client.post("/api/list/items", json={"text": "x", "list_id": 999})).status_code == 404

@@ -24,7 +24,7 @@ Full design doc: [design.md](design.md)
 
 ## Release 1.0 — web app, no AI
 
-Simple and easy: one shared list in the browser, all infrastructure in place. No Telegram, no voice, no images, no AI code at all. Mobile first: the screens are specified in [ui.md](ui.md).
+Simple and easy: shared lists in the browser, all infrastructure in place. No Telegram, no voice, no images, no AI code at all. Mobile first: the screens are specified in [ui.md](ui.md).
 
 ### Infrastructure
 - R1. Git repo `dlists` on GitHub, started from the dtasks skeleton (public, see Q1).
@@ -51,15 +51,15 @@ Simple and easy: one shared list in the browser, all infrastructure in place. No
 ### The list
 The flow in one line: add items to the list over the days → check them off in the store → the checked items become a trip.
 
-- R17. One shared list. All items are equal: no priorities, no "later" group, no dates, no reminders. Things we need eventually (soap, olive oil) stay on the list until someone buys them.
+- R17. Shared lists that we create and name ourselves, for example «Продукты» for EDEKA, Lidl and dm, and «Онлайн» for Amazon and other online shops. The first list exists from the start. The List and Shopping views show one list at a time, picked with chips at the top; each phone remembers the last one it showed. Each list remembers the store it was last shopped in. A list can be renamed and archived, never deleted; only an empty list can be archived, and the last list cannot. Within a list, all items are equal: no priorities, no "later" group, no dates, no reminders. Things we need eventually (soap, olive oil) stay on the list until someone buys them.
 - R18. Adding: autocomplete over our own catalog, instant (searched on the device). Handles typos, Russian word forms and the wrong keyboard layout (`vjkjrj` → «молоко»). Ranked by how often and how recently we bought it. Unknown text creates a new product.
-- R19. One open item per product: adding a product already on the list updates its quantity or note.
+- R19. One open item per product per list: adding a product already on that list updates its quantity or note.
 - R20. An item can be removed by hand; it is kept in history, not deleted.
 - R21. Changes by one of us show up for the other within about 5 seconds (polling, plus refresh on focus).
 - R22. Works well on a phone and can be added to the home screen (web manifest only, no offline mode).
 
 ### Shopping and trips
-- R23. Shopping view: pick a store; items grouped by section in that store's order.
+- R23. Shopping view: pick a store (preselected: the one this list was last shopped in, else the default store); items grouped by section in that store's order.
 - R24. Tap to check an item off; tap again to undo. Checked items stay visible (struck through) until the trip closes.
 - R25. An optional Start shopping button opens a trip, and its time is the trip's start. Without it, the trip starts at its first check-off. Check-offs by both of us join the same open trip.
 - R26. A trip closes when someone taps Finish shopping, or automatically when nothing has been checked off for a set time (household setting, 1–3 hours, default 2). Idle time counts from the last check-off, or from Start shopping while nothing is checked; a trip that closes empty is discarded.

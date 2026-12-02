@@ -182,5 +182,18 @@
     "mergeConfirm": "Merge «{{name}}» into «{{into}}»? This cannot be undone.",
     "mergeYes": "Yes, merge",
     "mergeCancel": "Cancel"
+  },
+  "lists": {
+    "title": "Lists",
+    "picker": "List",
+    "addList": "+ List",
+    "newList": "New list name",
+    "newListPlaceholder": "List name",
+    "name": "List name",
+    "archive": "Archive",
+    "archiveNamed": "Archive {{name}}",
+    "emptyFirst_one": "Empty the list first: {{count}} item is still on it",
+    "emptyFirst_other": "Empty the list first: {{count}} items are still on it",
+    "hint": "For example one list for EDEKA, Lidl and dm, and one for Amazon. Archived lists are kept in history."
   }
 }

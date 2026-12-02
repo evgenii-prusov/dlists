@@ -1,8 +1,18 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ApiError } from '../api/client'
 import type { ItemLanguage } from '../api/types'
-import { useCurrentUser, useHousehold, useLogout, useUpdateHousehold, useUpdateMe } from '../api/hooks'
+import {
+  useCurrentUser,
+  useHousehold,
+  useListMutations,
+  useLists,
+  useLogout,
+  useUpdateHousehold,
+  useUpdateMe,
+} from '../api/hooks'
+import type { ShoppingList } from '../api/types'
 
 const LANGUAGE_CHOICES: { code: ItemLanguage; label: string }[] = [
   { code: 'en', label: 'English' },
@@ -43,7 +53,72 @@ function Segmented<T extends string | number>({
   )
 }
 
-/** Settings (docs/ui.md "Settings"): languages, household, members, sign out. */
+/** One list in Settings: rename on blur or Enter, archive when empty (R17). */
+function ListRow({ list, isLast }: { list: ShoppingList; isLast: boolean }) {
+  const { t } = useTranslation()
+  const { update } = useListMutations()
+  const [name, setName] = useState(list.name)
+  const [error, setError] = useState<string | null>(null)
+
+  async function save(patch: { name?: string; archived?: boolean }) {
+    setError(null)
+    try {
+      await update.mutateAsync({ id: list.id, ...patch })
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t('common.genericError'))
+    }
+  }
+
+  function rename() {
+    const trimmed = name.trim()
+    if (!trimmed) setName(list.name)
+    else if (trimmed !== list.name) void save({ name: trimmed })
+  }
+
+  function archive() {
+    if (list.open_items > 0) setError(t('lists.emptyFirst', { count: list.open_items }))
+    else void save({ archived: true })
+  }
+
+  return (
+    <li className="px-4 py-3">
+      <div className="flex items-center gap-2">
+        <label htmlFor={`list-${list.id}`} className="sr-only">
+          {t('lists.name')}
+        </label>
+        <input
+          id={`list-${list.id}`}
+          className="input min-w-0 flex-1"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onBlur={rename}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+          }}
+        />
+        {isLast ? null : (
+          <button
+            type="button"
+            className="btn btn-secondary btn-inline"
+            disabled={update.isPending}
+            onClick={archive}
+            aria-label={t('lists.archiveNamed', { name: list.name })}
+          >
+            {t('lists.archive')}
+          </button>
+        )}
+      </div>
+      <p className="mt-1 text-sm text-muted">{t('list.count', { count: list.open_items })}</p>
+      {error ? (
+        <p role="alert" className="mt-1 text-sm text-warn-text">
+          {error}
+        </p>
+      ) : null}
+    </li>
+  )
+}
+
+/** Settings (docs/ui.md "Settings"): languages, household, lists, members, sign out. */
 export function SettingsView() {
   const { t } = useTranslation()
   const { data: user } = useCurrentUser()
@@ -51,6 +126,7 @@ export function SettingsView() {
   const updateMe = useUpdateMe()
   const updateHousehold = useUpdateHousehold()
   const logout = useLogout()
+  const lists = useLists()
 
   if (!user) return null
   const itemName = (language: ItemLanguage) => LANGUAGE_CHOICES.find((c) => c.code === language)?.label ?? language
@@ -115,6 +191,12 @@ export function SettingsView() {
             : t('common.genericError')}
         </p>
       ) : null}
+
+      <h2 className="field-label mt-6">{t('lists.title')}</h2>
+      <ul className="card divide-y divide-line-soft">
+        {lists.data?.map((l) => <ListRow key={l.id} list={l} isLast={lists.data.length === 1} />)}
+      </ul>
+      <p className="mt-2 text-sm text-muted">{t('lists.hint')}</p>
 
       <h2 className="field-label mt-6">{t('settings.catalog')}</h2>
       <div className="card">

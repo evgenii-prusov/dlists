@@ -100,7 +100,8 @@ The product catalog is the core: every way of naming a thing («молоко», 
 | `product` | id, name_ru, name_de, name_en (at least one), first_language, section_id (nullable), default_unit, piece_weight_g (nullable), weight_source (user/ai/receipt), weight_samples | One real-world product, with a display name in each language |
 | `product_alias` | product_id, text, normalized, language (ru/de/en/receipt), source (user/ai/receipt) | Every other name for it; unique on `normalized` within the household |
 | `section_rule` | pattern (for example `молок*`, `kefir`), section_id, priority | Hand-written rules used when a product has no section yet |
-| `list_item` | product_id, quantity, unit, note, status (open/checked/bought/removed), added_by, added_via, added_at, checked_at, checked_by, trip_id, input_id | An entry on the list; its timestamps are kept for history |
+| `shopping_list` | id, name, position, store_id (nullable: the store it was last shopped in), archived_at (nullable) | A named list (groceries, online…). Archived, never deleted |
+| `list_item` | list_id, product_id, quantity, unit, note, status (open/checked/bought/removed), added_by, added_via, added_at, checked_at, checked_by, trip_id, input_id | An entry on the list; its timestamps are kept for history |
 | `shopping_trip` | store_id, started_at, started_via (button/check-off), last_check_off_at, finished_at, closed_by (user/auto), receipt_id | One visit to one store; groups the check-offs a receipt is matched against |
 | `purchase` | product_id, store_id, trip_id, list_item_id, receipt_line_id, purchased_at, quantity, unit, price_eur, unit_price_eur, planned, status (unconfirmed/confirmed) | One bought item: from a check-off, a receipt line, or by hand |
 | `receipt` | store_id, trip_id, purchased_at, total_eur, image path, raw text, parse result (JSON), status (parsed/reviewed) | One scanned receipt |
@@ -109,9 +110,10 @@ The product catalog is the core: every way of naming a thing («молоко», 
 
 **Rules**
 
-- **One open item per product.** Adding a product that is already on the list updates its quantity or note instead of adding a second line.
+- **One open item per product per list.** Adding a product that is already on that list updates its quantity or note instead of adding a second line.
 - **Names and languages.** Each user has two settings: the interface language and the item language (ru/de/en). Items are always shown by the product's name in the viewer's item language, so the list never mixes молоко and Milch, and the interface can be German while items stay Russian. Each user picks their own: my wife can see items in German to learn the words while I see the same list in English or Russian. Units follow the item language too: a quantity is stored as a number plus a unit code (pcs, kg, g, l) and shown as шт / Stk. / pcs, кг / kg, г / g, л / l. Input in any language still matches through all names and aliases. A missing name falls back to the language the product was first added in; with Smart features on, AI fills in the missing names once when a product is created. Every name can be edited by hand. The catalog has a "Missing names" filter to fill gaps by hand, and a "Translate with AI" button per product and for all missing ones at once (only when Smart features are on).
 - **Normalization** for matching: lower case, ё → е, trimmed, extra spaces removed. Typos and word forms are handled by the matcher, not by stored aliases.
+- **Lists.** Every item is on exactly one named list (`shopping_list`). Lists share the catalog, sections and stores; only the items differ. A trip belongs to a store, not to a list, so checking off items from two lists in one store joins one trip. Checking off on a list makes that store the list's remembered store. Until 2.0 decides otherwise, anything that adds without a list (the bot) uses the first list.
 - **Nothing is hard-deleted.** Removed items keep status `removed`, so Undo and history keep working.
 - **Every item keeps its timeline:** who added it and when, who checked it off and when, and the receipt line that confirms it. These timestamps are never overwritten.
 - **Check-off creates a `purchase`;** un-checking within 10 minutes deletes it again. Predictions and analysis read only `purchase`.
@@ -233,8 +235,9 @@ The web app and the bot use the same add, check and parse logic on the server; t
 | POST | `/api/products` | Create a product; the server picks its section |
 | PATCH | `/api/products/{id}` | Rename, change section, add or remove aliases |
 | GET | `/api/products/{id}/prices` | Price history, by store |
-| GET | `/api/list?store_id=` | Open and checked items, grouped in that store's section order, with the bag weight (known total, count without weight, carry limit) |
-| POST | `/api/list/items` | Add an item by product id or by text; merges with an open item of the same product |
+| GET, POST, PATCH | `/api/lists` | Named lists, in order: create, rename, archive (409 while it has items or is the last one) |
+| GET | `/api/list?list_id=&store_id=` | One list's open and checked items (the first list by default), grouped in the section order of the given store, else the store the list was last shopped in, else the default store, with the bag weight (known total, count without weight, carry limit) |
+| POST | `/api/list/items` | Add an item to a list (`list_id`, the first list by default) by product id or by text; merges with an open item of the same product on that list |
 | POST | `/api/list/parse` | Free text to a preview of items, nothing saved (for pasting a list in the web app) |
 | PATCH | `/api/list/items/{id}` | Quantity, note, check or uncheck, price |
 | POST | `/api/trips/{id}/finish` | Close the trip by hand; its checked items become bought and move into it |
@@ -268,7 +271,7 @@ The web app and the bot use the same add, check and parse logic on the server; t
 
 Releases ship in order, and each one is used for real shopping before the next starts. Release 1.0 is a plain web app with no AI and no Telegram, so we can drop Reminders as early as possible. Every timestamp and trip is recorded from 1.0, so the analysis that comes last works on real history.
 
-- **1.0 — Web app, no AI.** Repo from the dtasks skeleton, CI/CD, dlists.dev behind Caddy with HTTPS, backups. Login with invite, interface and item languages, catalog with names per language, sections and store order, keyword rules, one shared list with autocomplete, shopping view, check-off, trips (Start shopping, Finish shopping, auto-close), Trips page, add to home screen. No Telegram, no voice, no images, no AI code. Done when we both shop at EDEKA from the web app for a week.
+- **1.0 — Web app, no AI.** Repo from the dtasks skeleton, CI/CD, dlists.dev behind Caddy with HTTPS, backups. Login with invite, interface and item languages, catalog with names per language, sections and store order, keyword rules, shared named lists with autocomplete, shopping view, check-off, trips (Start shopping, Finish shopping, auto-close), Trips page, add to home screen. No Telegram, no voice, no images, no AI code. Done when we both shop at EDEKA from the web app for a week.
 - **1.1 — History and prices.** Prices at check-off, price chart, bag weight with a carry limit (weights per piece typed by hand), usually bought, due now, unplanned items added to a trip by hand, pasting a list split by rules.
 - **2.0 — Telegram, text only.** Account linking, the rule-based parser, confirmation with Undo, `/list`, `/undo`, `/usual`, `/lang`. Done when my wife adds items by text.
 - **3.0 — AI.** The two AI switches, voice, AI parsing, AI sections, AI translation, AI weight estimates. Done when a five-item voice note lands in under 10 seconds, and tests still pass with no keys set.

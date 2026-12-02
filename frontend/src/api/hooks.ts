@@ -57,16 +57,44 @@ export function useLogout() {
  */
 export const LIST_REFRESH_MS = 5_000
 
-export const listQueryOptions = queryOptions({
-  queryKey: ['list'],
-  queryFn: api.list,
+export function listQueryOptions(listId?: number) {
+  return queryOptions({
+    queryKey: ['list', 'items', listId ?? 'first'],
+    queryFn: () => api.list(listId),
+    refetchInterval: LIST_REFRESH_MS,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+  })
+}
+
+export function useList(listId?: number) {
+  return useQuery(listQueryOptions(listId))
+}
+
+/** The named lists, with their open-item counts (R17). Under ['list'], so item changes refresh it. */
+export const listsQueryOptions = queryOptions({
+  queryKey: ['list', 'lists'],
+  queryFn: api.lists,
   refetchInterval: LIST_REFRESH_MS,
   refetchOnWindowFocus: true,
   staleTime: 0,
 })
 
-export function useList() {
-  return useQuery(listQueryOptions)
+export function useLists() {
+  return useQuery(listsQueryOptions)
+}
+
+export function useListMutations() {
+  const qc = useQueryClient()
+  const refresh = () => qc.invalidateQueries({ queryKey: ['list'] })
+  return {
+    create: useMutation({ mutationFn: (name: string) => api.createList(name), onSuccess: refresh }),
+    update: useMutation({
+      mutationFn: ({ id, ...payload }: { id: number; name?: string; archived?: boolean }) =>
+        api.updateList(id, payload),
+      onSuccess: refresh,
+    }),
+  }
 }
 
 export function useAddItem() {
@@ -85,11 +113,11 @@ export function useRemoveItem() {
   })
 }
 
-/** Shopping view for one store: open and checked items. Same 5 s refresh as the list (R21). */
-export function shoppingQueryOptions(storeId?: number) {
+/** Shopping view for one list and store: open and checked items. Same 5 s refresh as the list (R21). */
+export function shoppingQueryOptions(listId?: number, storeId?: number) {
   return queryOptions({
-    queryKey: ['list', 'shopping', storeId ?? 'default'],
-    queryFn: () => api.shoppingList(storeId),
+    queryKey: ['list', 'shopping', listId ?? 'first', storeId ?? 'default'],
+    queryFn: () => api.shoppingList(listId, storeId),
     refetchInterval: LIST_REFRESH_MS,
     refetchOnWindowFocus: true,
     staleTime: 0,
@@ -106,8 +134,8 @@ export function currentTripQueryOptions(storeId?: number) {
   })
 }
 
-export function useShoppingList(storeId?: number) {
-  return useQuery(shoppingQueryOptions(storeId))
+export function useShoppingList(listId?: number, storeId?: number) {
+  return useQuery(shoppingQueryOptions(listId, storeId))
 }
 
 export function useCurrentTrip(storeId?: number) {

@@ -167,15 +167,30 @@ class ShoppingTrip(Base):
     closed_by: Mapped[str | None] = mapped_column(String(8))  # "user" or "auto"
 
 
+class ShoppingList(Base):
+    """A named list (groceries, online…). Archived, never deleted (R17)."""
+
+    __tablename__ = "shopping_lists"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    household_id: Mapped[int] = mapped_column(ForeignKey("households.id"), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    position: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # The store this list was last shopped in; the shopping view preselects it (R23).
+    store_id: Mapped[int | None] = mapped_column(ForeignKey("stores.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    archived_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+
+
 class ListItem(Base):
     """An entry on the shared list. Never hard-deleted; timestamps are kept (R20, R29)."""
 
     __tablename__ = "list_items"
     __table_args__ = (
-        # R19: at most one open item per product in a household, enforced by the database.
+        # R19: at most one open item per product on each list, enforced by the database.
         Index(
             "uq_list_items_one_open_per_product",
-            "household_id",
+            "list_id",
             "product_id",
             unique=True,
             sqlite_where=text("status = 'open'"),
@@ -184,6 +199,7 @@ class ListItem(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     household_id: Mapped[int] = mapped_column(ForeignKey("households.id"), index=True)
+    list_id: Mapped[int] = mapped_column(ForeignKey("shopping_lists.id"), index=True)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
     quantity: Mapped[float | None] = mapped_column(Float)
     unit: Mapped[str | None] = mapped_column(String(8))

@@ -1,7 +1,7 @@
-"""The shared list: add, change and remove items (R17-R20, R29).
+"""The shared lists: named lists, and adding, changing and removing items (R17-R20, R29).
 
 Items are never hard-deleted: removing sets status "removed" and keeps who and when.
-Checking off and trips come in dlists-23l.5.
+Lists are never deleted either: archiving hides an empty list. Checking off is in trips.py.
 """
 
 from __future__ import annotations
@@ -10,14 +10,23 @@ from datetime import UTC, datetime
 
 from litestar import Response, delete, get, patch, post
 from litestar.exceptions import ClientException, NotFoundException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .catalog import create_product, display_name, find_product_by_text, normalize, split_quantity
-from .models import UNITS, Household, ListItem, Product, Section, StoreSection, User
-from .schemas import ListGroupOut, ListItemIn, ListItemOut, ListItemPatch, ListOut
+from .models import UNITS, Household, ListItem, Product, Section, ShoppingList, StoreSection, User
+from .schemas import (
+    ListGroupOut,
+    ListItemIn,
+    ListItemOut,
+    ListItemPatch,
+    ListOut,
+    ShoppingListIn,
+    ShoppingListOut,
+    ShoppingListPatch,
+)
 from .sections import ensure_default_store, pick_section, section_name
-from .stores import store_for
+from .stores import own_store, store_for
 
 
 def _now() -> datetime:
@@ -46,11 +55,130 @@ async def _household(session: AsyncSession, user: User) -> Household:
     return await session.get(Household, user.household_id)  # type: ignore[return-value]
 
 
-async def _open_item_for(session: AsyncSession, household_id: int, product_id: int) -> ListItem | None:
+FIRST_LIST_NAME = {"en": "Groceries", "de": "Lebensmittel", "ru": "Продукты"}
+
+
+async def active_lists(session: AsyncSession, user: User) -> list[ShoppingList]:
+    """The household's lists in order. The first one is made on first use, named in the user's language."""
+    lists = list(
+        (
+            await session.execute(
+                select(ShoppingList)
+                .where(ShoppingList.household_id == user.household_id, ShoppingList.archived_at.is_(None))
+                .order_by(ShoppingList.position, ShoppingList.id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if not lists:
+        first = ShoppingList(
+            household_id=user.household_id,
+            name=FIRST_LIST_NAME.get(user.ui_language, "Groceries"),
+            position=0,
+        )
+        session.add(first)
+        await session.flush()
+        lists = [first]
+    return lists
+
+
+async def list_for(session: AsyncSession, user: User, list_id: int | None) -> ShoppingList:
+    """The list a request means: the given one, or the household's first list."""
+    if list_id is None:
+        return (await active_lists(session, user))[0]
+    shopping_list = await session.get(ShoppingList, list_id)
+    if shopping_list is None or shopping_list.household_id != user.household_id:
+        raise NotFoundException(detail="List not found")
+    return shopping_list
+
+
+def _list_out(shopping_list: ShoppingList, open_items: int) -> ShoppingListOut:
+    return ShoppingListOut(
+        id=shopping_list.id,
+        name=shopping_list.name,
+        store_id=shopping_list.store_id,
+        open_items=open_items,
+    )
+
+
+async def _open_counts(session: AsyncSession, household_id: int) -> dict[int, int]:
+    return dict(
+        (
+            await session.execute(
+                select(ListItem.list_id, func.count(ListItem.id))
+                .where(ListItem.household_id == household_id, ListItem.status == "open")
+                .group_by(ListItem.list_id)
+            )
+        ).all()
+    )
+
+
+def _clean_name(name: str) -> str:
+    name = name.strip()
+    if not name:
+        raise ClientException(detail="List name must not be empty")
+    return name
+
+
+@get("/api/lists")
+async def get_lists(session: AsyncSession, user: User) -> list[ShoppingListOut]:
+    """The household's lists, in order, with how many open items each has (R17)."""
+    lists = await active_lists(session, user)
+    await session.commit()
+    counts = await _open_counts(session, user.household_id)
+    return [_list_out(sl, counts.get(sl.id, 0)) for sl in lists]
+
+
+@post("/api/lists", status_code=201)
+async def create_list(data: ShoppingListIn, session: AsyncSession, user: User) -> ShoppingListOut:
+    lists = await active_lists(session, user)
+    shopping_list = ShoppingList(
+        household_id=user.household_id,
+        name=_clean_name(data.name),
+        position=max(sl.position for sl in lists) + 1,
+    )
+    session.add(shopping_list)
+    await session.commit()
+    return _list_out(shopping_list, 0)
+
+
+@patch("/api/lists/{list_id:int}")
+async def update_list(
+    list_id: int, data: ShoppingListPatch, session: AsyncSession, user: User
+) -> ShoppingListOut:
+    """Rename, set the remembered store, or archive. Only an empty list can be archived, never the last."""
+    shopping_list = await list_for(session, user, list_id)
+    if shopping_list.archived_at is not None:
+        raise NotFoundException(detail="List not found")
+    if data.name is not None:
+        shopping_list.name = _clean_name(data.name)
+    if data.store_id is not None:
+        shopping_list.store_id = (await own_store(session, user, data.store_id)).id
+    counts = await _open_counts(session, user.household_id)
+    if data.archived:
+        if counts.get(shopping_list.id, 0) or await _has_checked(session, shopping_list.id):
+            raise ClientException(detail="Empty the list before archiving it", status_code=409)
+        if len(await active_lists(session, user)) == 1:
+            raise ClientException(detail="The last list cannot be archived", status_code=409)
+        shopping_list.archived_at = _now()
+    await session.commit()
+    return _list_out(shopping_list, counts.get(shopping_list.id, 0))
+
+
+async def _has_checked(session: AsyncSession, list_id: int) -> bool:
+    return (
+        await session.scalar(
+            select(func.count(ListItem.id)).where(ListItem.list_id == list_id, ListItem.status == "checked")
+        )
+    ) > 0
+
+
+async def _open_item_for(session: AsyncSession, list_id: int, product_id: int) -> ListItem | None:
     return (
         await session.execute(
             select(ListItem).where(
-                ListItem.household_id == household_id,
+                ListItem.list_id == list_id,
                 ListItem.product_id == product_id,
                 ListItem.status == "open",
             )
@@ -65,21 +193,26 @@ def _check_unit(unit: str | None) -> None:
 
 @get("/api/list")
 async def get_list(
-    session: AsyncSession, user: User, include_checked: bool = False, store_id: int | None = None
+    session: AsyncSession,
+    user: User,
+    include_checked: bool = False,
+    store_id: int | None = None,
+    list_id: int | None = None,
 ) -> ListOut:
-    """Open items grouped by section, in the default store's walking order, «Другое» last (R14, R23).
+    """One list's open items grouped by section in a store's walking order, «Другое» last (R14, R17, R23).
 
+    The store is the given one, else the one the list was last shopped in, else the default.
     With include_checked, items in the cart are included too, with status "checked" (the shopping view).
     """
-    household = await _household(session, user)
-    store = await store_for(session, user, store_id)
+    shopping_list = await list_for(session, user, list_id)
+    store = await store_for(session, user, store_id if store_id is not None else shopping_list.store_id)
     await session.commit()
     rows = (
         await session.execute(
             select(ListItem, Product)
             .join(Product, Product.id == ListItem.product_id)
             .where(
-                ListItem.household_id == household.id,
+                ListItem.list_id == shopping_list.id,
                 ListItem.status.in_(("open", "checked")) if include_checked else ListItem.status == "open",
             )
             .order_by(ListItem.added_at, ListItem.id)
@@ -109,7 +242,7 @@ async def get_list(
                     items=groups.pop(section_id),
                 )
             )
-    return ListOut(store_id=store.id, groups=out)
+    return ListOut(list_id=shopping_list.id, store_id=store.id, groups=out)
 
 
 def _other_id(order: list) -> int:
@@ -121,11 +254,14 @@ def _other_id(order: list) -> int:
 
 @post("/api/list/items", status_code=201)
 async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Response[ListItemOut]:
-    """Add by product id or text. A product already on the list is updated, not duplicated (R19)."""
+    """Add by product id or text. A product already on that list is updated, not duplicated (R19)."""
     _check_unit(data.unit)
     household = await _household(session, user)
     if (data.product_id is None) == (data.text is None):
         raise ClientException(detail="Send exactly one of product_id or text")
+    shopping_list = await list_for(session, user, data.list_id)
+    if shopping_list.archived_at is not None:
+        raise ClientException(detail="This list is archived", status_code=409)
 
     await ensure_default_store(session, household)  # seeds the starting sections on first use
     if data.product_id is not None:
@@ -148,7 +284,7 @@ async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Respo
             product = await create_product(session, household.id, name, user.item_language)
             product.section_id = (await pick_section(session, household, product)).id
 
-    existing = await _open_item_for(session, household.id, product.id)
+    existing = await _open_item_for(session, shopping_list.id, product.id)
     if existing is not None:
         if data.quantity is not None:
             existing.quantity = data.quantity
@@ -161,6 +297,7 @@ async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Respo
 
     item = ListItem(
         household_id=household.id,
+        list_id=shopping_list.id,
         product_id=product.id,
         quantity=data.quantity,
         unit=data.unit,
@@ -206,3 +343,6 @@ async def remove_item(item_id: int, session: AsyncSession, user: User) -> None:
     item.removed_by_id = user.id
     item.removed_at = _now()
     await session.commit()
+
+
+list_handlers = [get_lists, create_list, update_list]

@@ -15,6 +15,8 @@ import {
   useUncheckItem,
 } from '../api/hooks'
 import { formatQuantity } from '../units'
+import { ListPicker } from '../components/ListPicker'
+import { useCurrentList } from '../currentList'
 
 /** Summary shown after a trip is saved (docs/ui.md "Shopping", step 5). */
 interface Saved {
@@ -28,14 +30,15 @@ export function ShopView() {
   const { t, i18n } = useTranslation()
   const { data: user } = useCurrentUser()
   const stores = useStores()
+  const { list } = useCurrentList()
   const [chosen, setChosen] = useState<number | undefined>(undefined)
   const [addingStore, setAddingStore] = useState(false)
   const [newStore, setNewStore] = useState('')
   const storeMutations = useStoreMutations()
-  // The store being shopped: the one picked, else the default (R23).
-  const storeId = chosen ?? stores.data?.find((s) => s.is_default)?.id
+  // The store being shopped: the one picked, else where this list was last shopped, else the default (R23).
+  const storeId = chosen ?? list?.store_id ?? stores.data?.find((s) => s.is_default)?.id
   const storeName = stores.data?.find((s) => s.id === storeId)?.name ?? ''
-  const shopping = useShoppingList(storeId)
+  const shopping = useShoppingList(list?.id, storeId)
   const trip = useCurrentTrip(storeId)
   const check = useCheckItem(storeId)
   const uncheck = useUncheckItem()
@@ -103,6 +106,12 @@ export function ShopView() {
   return (
     <main className="page pt-10 pb-6">
       <h1 className="screen-title">{t('screens.shop')}</h1>
+      <ListPicker
+        onChange={() => {
+          setChosen(undefined)
+          setSaved(null)
+        }}
+      />
 
       <div role="group" aria-label={t('shop.store')} className="chips mt-4">
         {stores.data?.map((store) => (

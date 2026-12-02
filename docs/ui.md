@@ -71,7 +71,7 @@ Both fonts cover Latin, German and Cyrillic. Load from Google Fonts or self-host
 - **Suggestion row (autocomplete):** name, its section underneath, and a tag on the right: "On the list" (neutral), "Bought 12×" or "In catalog" (positive). The last row is always "Add “…” as a new product".
 - **Tag:** small round label. Positive: `accent-dark` on `accent-soft`. Warning: `warn-text` on `warn-soft`. Neutral: `muted` on `line-soft`.
 - **Segmented control:** 3–4 equal options on a `line-soft` track; the selected one is white with a light shadow. Used for languages, trip auto-close and (1.1) carry limit.
-- **Chips:** store pickers. Selected: `accent` fill with white text; others white with a `line` border; "+ Store" has a dashed outline.
+- **Chips:** list and store pickers. Selected: `accent` fill with white text; others white with a `line` border; "+ Store" has a dashed outline.
 - **Toast:** an `accent-soft` bar with a tick under the add box, for example "Added Молоко → Молочка и яйца" or "Removed Мыло (kept in history)". `role="status"`. Hide it after about 4 s or on the next action.
 - **Progress bar:** 6 px, `track` with an `accent` fill.
 
@@ -80,7 +80,7 @@ Both fonts cover Latin, German and Cyrillic. Load from Google Fonts or self-host
 ### List (`prototype/Main.dc.html`): R17–R22
 
 Top to bottom:
-1. Title "List" and "N items · sorted for EDEKA".
+1. Title "List"; list chips (Продукты, Онлайн…, "+ List"), the one this phone showed last preselected; "N items · sorted for EDEKA" (the store this list was last shopped in).
 2. *(1.1, R34–R35)* Bag weight row with a bar. **Do not build in 1.0.**
 3. The add box: plus icon, input with placeholder "Add: молоко, Brot, apples…", × to clear while typing. The border turns `accent` while there is text.
 4. The autocomplete dropdown, overlaying the list while typing (R18):
@@ -96,7 +96,7 @@ Empty state: "The list is empty. Add what you need above."
 
 ### Shopping (`prototype/Shopping.dc.html`): R23–R27
 
-1. Title "Shopping"; store chips (EDEKA, Aldi, Lidl, dm); the default store is preselected.
+1. Title "Shopping"; list chips as on the List screen; store chips (EDEKA, Aldi, Lidl, dm), preselecting the store this list was last shopped in, else the default store.
 2. A status card:
    - before a trip: "No trip yet · Sections are in EDEKA walking order";
    - during a trip: "Trip started 18:05", how it started ("with the button" or "at the first check-off") and "both of you check off into the same trip";
@@ -134,8 +134,9 @@ Opened from the catalog or from "Missing names" in Settings.
    - "Close a trip automatically after" (1 h, 2 h, 3 h);
    - *(1.1)* "Most I want to carry" (6, 8, 10, 12 kg). **Do not build in 1.0.**
    - Members (You, Partner) and "Copy invite link".
-3. **Stores and catalog:** links to "Stores and section order", "Sections and keyword rules", and "Catalog" with an "N missing names" tag.
-4. "Sign out".
+3. **Lists:** one row per list with its name (editable) and an Archive button; archiving a list with items shows "Empty the list first", and the last list can't be archived.
+4. **Stores and catalog:** links to "Stores and section order", "Sections and keyword rules", and "Catalog" with an "N missing names" tag.
+5. "Sign out".
 
 ### Store section order (`prototype/StoreOrder.dc.html`): R14, R15
 

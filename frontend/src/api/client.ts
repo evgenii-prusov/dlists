@@ -12,6 +12,7 @@ import type {
   ListItem,
   ListResponse,
   LoginPayload,
+  ShoppingList,
   ShoppingTrip,
   SignupPayload,
   User,
@@ -53,6 +54,12 @@ function withStore(path: string, storeId?: number): string {
   return `${path}${path.includes('?') ? '&' : '?'}store_id=${storeId}`
 }
 
+/** Adds ?list_id= when a list is chosen; otherwise the server uses the first list. */
+function withList(path: string, listId?: number): string {
+  if (listId === undefined) return path
+  return `${path}${path.includes('?') ? '&' : '?'}list_id=${listId}`
+}
+
 /** Like request, but also reports whether the server created something (201) or merged (200). */
 async function requestWithStatus<T>(url: string, init?: RequestInit): Promise<{ data: T; status: number }> {
   const res = await fetch(url, {
@@ -79,10 +86,15 @@ export const api = {
   login: (payload: LoginPayload) =>
     request<User>('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
-  list: () => request<ListResponse>('/api/list'),
+  lists: () => request<ShoppingList[]>('/api/lists'),
+  createList: (name: string) =>
+    request<ShoppingList>('/api/lists', { method: 'POST', body: JSON.stringify({ name }) }),
+  updateList: (id: number, payload: { name?: string; archived?: boolean }) =>
+    request<ShoppingList>(`/api/lists/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+  list: (listId?: number) => request<ListResponse>(withList('/api/list', listId)),
   catalog: () => request<{ products: CatalogProduct[] }>('/api/catalog'),
-  shoppingList: (storeId?: number) =>
-    request<ListResponse>(withStore('/api/list?include_checked=true', storeId)),
+  shoppingList: (listId?: number, storeId?: number) =>
+    request<ListResponse>(withStore(withList('/api/list?include_checked=true', listId), storeId)),
   checkItem: (id: number, storeId?: number) =>
     request<ShoppingTrip>(withStore(`/api/list/items/${id}/check`, storeId), { method: 'POST' }),
   uncheckItem: (id: number) => request<ListItem>(`/api/list/items/${id}/uncheck`, { method: 'POST' }),
