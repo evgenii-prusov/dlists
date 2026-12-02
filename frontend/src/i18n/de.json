@@ -59,7 +59,13 @@
     "bought_other": "{{count}}× gekauft",
     "inCatalog": "Im Katalog",
     "addAsNew": "„{{name}}“ als neuen Artikel hinzufügen",
-    "layoutHint": "Falsches Tastaturlayout? Ergebnisse für „{{text}}“"
+    "layoutHint": "Falsches Tastaturlayout? Ergebnisse für „{{text}}“",
+    "pasteLink": "Link einfügen",
+    "linkAttached": "Link",
+    "linkNamePlaceholder": "Name für diesen Link",
+    "dropLink": "Link entfernen",
+    "noLinkCopied": "Im Kopierten ist kein Link",
+    "pasteBlocked": "Der Browser hat das Einfügen nicht erlaubt. Lange auf das Feld drücken und „Einsetzen“ wählen."
   },
   "shop": {
     "tripStarted": "Einkauf gestartet {{time}}",
@@ -195,5 +201,17 @@
     "emptyFirst_one": "Leere die Liste zuerst: {{count}} Artikel steht noch darauf",
     "emptyFirst_other": "Leere die Liste zuerst: {{count}} Artikel stehen noch darauf",
     "hint": "Zum Beispiel eine Liste für EDEKA, Lidl und dm und eine für Amazon. Archivierte Listen bleiben im Verlauf."
+  },
+  "item": {
+    "edit": "{{name}} bearbeiten",
+    "quantity": "Menge",
+    "unit": "Einheit",
+    "note": "Notiz",
+    "notePlaceholder": "Farbe, Größe, welche Packung…",
+    "link": "Link",
+    "openLink": "Link zu {{name}} öffnen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "badQuantity": "Die Menge muss eine Zahl über 0 sein"
   }
 }

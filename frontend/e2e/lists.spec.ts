@@ -53,3 +53,34 @@ test('groceries and online shopping on separate lists, each shopped in its own s
   await picker.getByRole('button', { name: online }).click();
   await expect(page.getByText(`Shopping at ${amazon}`)).toBeVisible();
 });
+
+test('a copied shop link is pasted onto the list as a named item with its link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const stamp = Date.now();
+  await page.goto('/');
+  await page.waitForURL('**/welcome');
+  await page.getByLabel('Email').fill(`paste-${stamp}@example.com`);
+  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Invite code').fill(inviteCode);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+
+  const link = `https://www.amazon.de/Anker-Powerbank-${stamp}/dp/B0EXAMPLE1?th=1`;
+  await page.evaluate((text) => navigator.clipboard.writeText(text), link);
+  await page.getByRole('button', { name: 'Paste link' }).click();
+  await expect(page.getByLabel('Add an item')).toHaveValue('Anker Powerbank');
+  await page.getByLabel('Add an item').fill(`Anker Powerbank ${stamp}`);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+
+  const open = page.getByRole('link', { name: `Open the link for Anker Powerbank ${stamp}` });
+  await expect(open).toHaveAttribute('href', link);
+
+  // A note, added from the row; it shows under the name on the list and in the shopping view.
+  await page.getByRole('button', { name: `Edit Anker Powerbank ${stamp}` }).click();
+  await page.getByLabel('Note').fill('20000 mAh, black');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('20000 mAh, black')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Shop' }).click();
+  await expect(page.getByText('20000 mAh, black')).toBeVisible();
+  await expect(open).toHaveAttribute('href', link);
+});

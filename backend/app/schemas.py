@@ -34,13 +34,17 @@ class ListItemIn(msgspec.Struct):
     quantity: float | None = None
     unit: str | None = None
     note: str | None = None
+    url: str | None = None
     list_id: int | None = None  # the first list when omitted
 
 
 class ListItemPatch(msgspec.Struct):
-    quantity: float | None = None
-    unit: str | None = None
-    note: str | None = None
+    """Only the fields sent change; null (or an empty note or link) clears one."""
+
+    quantity: float | None | msgspec.UnsetType = msgspec.UNSET
+    unit: str | None | msgspec.UnsetType = msgspec.UNSET
+    note: str | None | msgspec.UnsetType = msgspec.UNSET
+    url: str | None | msgspec.UnsetType = msgspec.UNSET
 
 
 class ListItemOut(msgspec.Struct):
@@ -52,6 +56,7 @@ class ListItemOut(msgspec.Struct):
     quantity: float | None
     unit: str | None
     note: str | None
+    url: str | None
     status: str
     added_by_id: int
     added_at: str

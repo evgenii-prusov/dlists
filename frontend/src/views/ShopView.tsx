@@ -17,6 +17,7 @@ import {
 import { formatQuantity } from '../units'
 import { ListPicker } from '../components/ListPicker'
 import { useCurrentList } from '../currentList'
+import { ItemLink } from '../components/ItemExtras'
 
 /** Summary shown after a trip is saved (docs/ui.md "Shopping", step 5). */
 interface Saved {
@@ -202,10 +203,10 @@ export function ShopView() {
             <h2 className="field-label">{`${index + 1}. ${group.name}`}</h2>
             <ul className="card divide-y divide-line-soft">
               {rows.map((item) => (
-                <li key={item.id}>
+                <li key={item.id} className="flex items-center pr-2">
                   <button
                     type="button"
-                    className="check-row"
+                    className="check-row min-w-0 flex-1"
                     onClick={() => run(() => check.mutateAsync(item.id))}
                     disabled={check.isPending}
                     aria-label={t('shop.check', { name: item.name })}
@@ -213,13 +214,19 @@ export function ShopView() {
                     <span className="check-circle" aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-left">
                       <span className="block [overflow-wrap:anywhere]">{item.name}</span>
-                      {item.quantity !== null ? (
-                        <span className="block text-sm text-muted">
-                          {formatQuantity(item.quantity, item.unit, language)}
+                      {item.quantity !== null || item.note ? (
+                        <span className="block text-sm text-muted [overflow-wrap:anywhere]">
+                          {[
+                            item.note,
+                            item.quantity !== null ? formatQuantity(item.quantity, item.unit, language) : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
                         </span>
                       ) : null}
                     </span>
                   </button>
+                  <ItemLink item={item} />
                 </li>
               ))}
             </ul>

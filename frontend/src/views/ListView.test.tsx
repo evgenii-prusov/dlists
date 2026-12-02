@@ -75,6 +75,7 @@ function fakeListApi(seed: ListItem[] = []) {
         quantity: body.quantity ?? null,
         unit: body.unit ?? null,
         note: null,
+        url: body.url ?? null,
         status: 'open',
         added_by_id: 1,
         added_at: new Date().toISOString(),
@@ -82,6 +83,12 @@ function fakeListApi(seed: ListItem[] = []) {
       }
       items.push(created)
       return json(created, 201)
+    }
+    const patch = url.match(/\/api\/list\/items\/(\d+)$/)
+    if (patch && method === 'PATCH') {
+      const item = items.find((i) => i.id === Number(patch[1]))!
+      Object.assign(item, JSON.parse(String(init?.body)))
+      return json(item)
     }
     const del = url.match(/\/api\/list\/items\/(\d+)$/)
     if (del && method === 'DELETE') {
@@ -137,6 +144,7 @@ describe('list screen', () => {
         quantity: null,
         unit: null,
         note: null,
+        url: null,
         status: 'open',
         added_by_id: 1,
         added_at: new Date().toISOString(),
@@ -162,6 +170,7 @@ describe('list screen', () => {
         quantity: null,
         unit: null,
         note: null,
+        url: null,
         status: 'open',
         added_by_id: 1,
         added_at: new Date().toISOString(),
@@ -186,6 +195,7 @@ describe('list screen', () => {
         quantity: 2,
         unit: 'pcs',
         note: null,
+        url: null,
         status: 'open',
         added_by_id: 1,
         added_at: new Date().toISOString(),
@@ -247,6 +257,7 @@ function fakeTwoLists() {
     quantity: null,
     unit: null,
     note: null,
+    url: null,
     status: 'open',
     added_by_id: 1,
     added_at: new Date().toISOString(),
@@ -321,5 +332,81 @@ describe('several lists', () => {
       expect(within(picker).getByRole('button', { name: 'Baumarkt' })).toHaveAttribute('aria-pressed', 'true'),
     )
     expect(await screen.findByText('The list is empty. Add what you need above.')).toBeInTheDocument()
+  })
+})
+
+describe('links and notes (the Amazon list)', () => {
+  const amazon = 'https://www.amazon.de/Anker-USB-C-Ladekabel/dp/B0EXAMPLE1'
+
+  it('pastes a copied link: the name comes from the URL and the link goes on the item', async () => {
+    const api = fakeListApi()
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { readText: vi.fn().mockResolvedValue(amazon) },
+      configurable: true,
+    })
+    renderList()
+    await userEvent.click(await screen.findByRole('button', { name: 'Paste link' }))
+    expect(screen.getByLabelText('Add an item')).toHaveValue('Anker USB C Ladekabel')
+    expect(screen.getByText('amazon.de')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(await screen.findByRole('link', { name: 'Open the link for Anker USB C Ladekabel' })).toHaveAttribute(
+      'href',
+      amazon,
+    )
+    expect(api).toHaveBeenCalledWith(
+      '/api/list/items',
+      expect.objectContaining({ body: JSON.stringify({ text: 'Anker USB C Ladekabel', list_id: undefined, url: amazon }) }),
+    )
+  })
+
+  it('asks for a name when a short link has no words', async () => {
+    fakeListApi()
+    renderList()
+    const box = await screen.findByLabelText('Add an item')
+    await userEvent.click(box)
+    await userEvent.paste('https://amzn.eu/d/aBc123X')
+    expect(box).toHaveValue('')
+    expect(box).toHaveAttribute('placeholder', 'Name for this link')
+    expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
+    await userEvent.type(box, 'Powerbank')
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(await screen.findByRole('link', { name: 'Open the link for Powerbank' })).toHaveAttribute(
+      'href',
+      'https://amzn.eu/d/aBc123X',
+    )
+  })
+
+  it('edits the note and link of an item from its row', async () => {
+    const api = fakeListApi([
+      {
+        id: 9,
+        product_id: 9,
+        name: 'Чехол',
+        name_language: 'ru',
+        name_is_fallback: false,
+        quantity: null,
+        unit: null,
+        note: null,
+        url: null,
+        status: 'open',
+        added_by_id: 1,
+        added_at: new Date().toISOString(),
+        checked_at: null,
+      },
+    ])
+    renderList()
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Чехол' }))
+    await userEvent.type(screen.getByLabelText('Note'), 'black, size M')
+    await userEvent.type(screen.getByLabelText('Link'), 'amazon.de/dp/B0X')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('black, size M')).toBeInTheDocument()
+    expect(api).toHaveBeenCalledWith(
+      '/api/list/items/9',
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({ quantity: null, unit: null, note: 'black, size M', url: 'https://amazon.de/dp/B0X' }),
+      }),
+    )
   })
 })

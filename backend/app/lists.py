@@ -7,7 +7,9 @@ Lists are never deleted either: archiving hides an empty list. Checking off is i
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from urllib.parse import urlsplit
 
+import msgspec
 from litestar import Response, delete, get, patch, post
 from litestar.exceptions import ClientException, NotFoundException
 from sqlalchemy import func, select
@@ -44,6 +46,7 @@ def item_out(item: ListItem, product: Product, viewer: User) -> ListItemOut:
         quantity=item.quantity,
         unit=item.unit,
         note=item.note,
+        url=item.url,
         status=item.status,
         added_by_id=item.added_by_id,
         added_at=item.added_at.isoformat(),
@@ -186,6 +189,26 @@ async def _open_item_for(session: AsyncSession, list_id: int, product_id: int) -
     ).scalar()
 
 
+def clean_note(note: str | None) -> str | None:
+    note = (note or "").strip()
+    if len(note) > 200:
+        raise ClientException(detail="A note is at most 200 characters")
+    return note or None
+
+
+def clean_url(url: str | None) -> str | None:
+    """A web link or nothing. Only http(s), so a link can never run script in the app."""
+    url = (url or "").strip()
+    if not url:
+        return None
+    parts = urlsplit(url)
+    if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
+        raise ClientException(detail="A link must start with http:// or https://")
+    if len(url) > 2000:
+        raise ClientException(detail="A link is at most 2000 characters")
+    return url
+
+
 def _check_unit(unit: str | None) -> None:
     if unit is not None and unit not in UNITS:
         raise ClientException(detail=f"unit must be one of {', '.join(UNITS)}")
@@ -256,6 +279,8 @@ def _other_id(order: list) -> int:
 async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Response[ListItemOut]:
     """Add by product id or text. A product already on that list is updated, not duplicated (R19)."""
     _check_unit(data.unit)
+    data.note = clean_note(data.note) if data.note is not None else None
+    data.url = clean_url(data.url) if data.url is not None else None
     household = await _household(session, user)
     if (data.product_id is None) == (data.text is None):
         raise ClientException(detail="Send exactly one of product_id or text")
@@ -292,6 +317,8 @@ async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Respo
             existing.unit = data.unit
         if data.note is not None:
             existing.note = data.note
+        if data.url is not None:
+            existing.url = data.url
         await session.commit()
         return Response(item_out(existing, product, user), status_code=200)
 
@@ -302,6 +329,7 @@ async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Respo
         quantity=data.quantity,
         unit=data.unit,
         note=data.note,
+        url=data.url,
         status="open",
         added_by_id=user.id,
         added_at=_now(),
@@ -322,14 +350,19 @@ async def _own_open_item(session: AsyncSession, user: User, item_id: int) -> Lis
 
 @patch("/api/list/items/{item_id:int}")
 async def update_item(item_id: int, data: ListItemPatch, session: AsyncSession, user: User) -> ListItemOut:
-    _check_unit(data.unit)
+    if data.unit is not msgspec.UNSET:
+        _check_unit(data.unit)
     item = await _own_open_item(session, user, item_id)
-    if data.quantity is not None:
+    if data.quantity is not msgspec.UNSET:
+        if data.quantity is not None and data.quantity <= 0:
+            raise ClientException(detail="Quantity must be more than 0")
         item.quantity = data.quantity
-    if data.unit is not None:
+    if data.unit is not msgspec.UNSET:
         item.unit = data.unit
-    if data.note is not None:
-        item.note = data.note
+    if data.note is not msgspec.UNSET:
+        item.note = clean_note(data.note)
+    if data.url is not msgspec.UNSET:
+        item.url = clean_url(data.url)
     product = await session.get(Product, item.product_id)
     await session.commit()
     return item_out(item, product, user)

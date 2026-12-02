@@ -59,7 +59,13 @@
     "bought_other": "Bought {{count}}×",
     "inCatalog": "In catalog",
     "addAsNew": "Add “{{name}}” as a new product",
-    "layoutHint": "Wrong keyboard layout? Showing results for “{{text}}”"
+    "layoutHint": "Wrong keyboard layout? Showing results for “{{text}}”",
+    "pasteLink": "Paste link",
+    "linkAttached": "Link",
+    "linkNamePlaceholder": "Name for this link",
+    "dropLink": "Remove the link",
+    "noLinkCopied": "There is no link in what you copied",
+    "pasteBlocked": "The browser did not allow pasting. Long-press the box and choose Paste."
   },
   "shop": {
     "tripStarted": "Trip started {{time}}",
@@ -195,5 +201,17 @@
     "emptyFirst_one": "Empty the list first: {{count}} item is still on it",
     "emptyFirst_other": "Empty the list first: {{count}} items are still on it",
     "hint": "For example one list for EDEKA, Lidl and dm, and one for Amazon. Archived lists are kept in history."
+  },
+  "item": {
+    "edit": "Edit {{name}}",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "note": "Note",
+    "notePlaceholder": "Colour, size, which pack…",
+    "link": "Link",
+    "openLink": "Open the link for {{name}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "badQuantity": "Quantity must be a number above 0"
   }
 }

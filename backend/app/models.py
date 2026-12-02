@@ -204,6 +204,8 @@ class ListItem(Base):
     quantity: Mapped[float | None] = mapped_column(Float)
     unit: Mapped[str | None] = mapped_column(String(8))
     note: Mapped[str | None] = mapped_column(String(200))
+    # A web page for the item (an Amazon offer). Only http(s); shown as a link icon, never in full.
+    url: Mapped[str | None] = mapped_column(String(2000))
     # open -> checked (in the cart) -> bought (trip closed); open or checked -> removed.
     status: Mapped[str] = mapped_column(String(16), default="open", server_default="open")
     added_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))

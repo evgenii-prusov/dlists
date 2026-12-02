@@ -1,0 +1,158 @@
+import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ApiError } from '../api/client'
+import { useUpdateItem } from '../api/hooks'
+import type { ItemLanguage, ListItem, Unit } from '../api/types'
+import { unitLabel } from '../units'
+
+const UNITS: Unit[] = ['pcs', 'kg', 'g', 'l']
+
+/** "amazon.de/dp/…" typed by hand means https://amazon.de/dp/… */
+function withScheme(url: string): string {
+  return url && !/^[a-z][a-z0-9+.-]*:/i.test(url) ? `https://${url}` : url
+}
+
+/** A link icon (Lucide "external-link", 1.8 px stroke) that opens the item's page in a new tab. */
+export function ItemLink({ item }: { item: ListItem }) {
+  const { t } = useTranslation()
+  if (!item.url) return null
+  return (
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="btn-icon text-accent"
+      aria-label={t('item.openLink', { name: item.name })}
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M15 3h6v6" />
+        <path d="M10 14 21 3" />
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </svg>
+    </a>
+  )
+}
+
+/** Edit an item's quantity, note and link (docs/ui.md "List", item editor). */
+export function ItemEditor({
+  item,
+  language,
+  onDone,
+}: {
+  item: ListItem
+  language: ItemLanguage
+  onDone: () => void
+}) {
+  const { t } = useTranslation()
+  const update = useUpdateItem()
+  const [quantity, setQuantity] = useState(item.quantity === null ? '' : String(item.quantity))
+  const [unit, setUnit] = useState<Unit>(item.unit ?? 'pcs')
+  const [note, setNote] = useState(item.note ?? '')
+  const [url, setUrl] = useState(item.url ?? '')
+  const [error, setError] = useState<string | null>(null)
+
+  async function onSave(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    const amount = quantity.trim() ? Number(quantity.replace(',', '.')) : null
+    if (amount !== null && !(amount > 0)) {
+      setError(t('item.badQuantity'))
+      return
+    }
+    try {
+      await update.mutateAsync({
+        id: item.id,
+        quantity: amount,
+        unit: amount === null ? null : unit,
+        note: note.trim(),
+        url: withScheme(url.trim()),
+      })
+      onDone()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t('common.genericError'))
+    }
+  }
+
+  const id = (field: string) => `item-${item.id}-${field}`
+  return (
+    <form onSubmit={onSave} className="space-y-3 px-4 pt-1 pb-4" aria-label={t('item.edit', { name: item.name })}>
+      <div className="flex gap-2">
+        <div className="min-w-0 flex-1">
+          <label htmlFor={id('quantity')} className="text-sm text-muted">
+            {t('item.quantity')}
+          </label>
+          <input
+            id={id('quantity')}
+            className="input w-full"
+            inputMode="decimal"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+          />
+        </div>
+        <div className="w-28">
+          <label htmlFor={id('unit')} className="text-sm text-muted">
+            {t('item.unit')}
+          </label>
+          <select id={id('unit')} className="input w-full" value={unit} onChange={(e) => setUnit(e.target.value as Unit)}>
+            {UNITS.map((u) => (
+              <option key={u} value={u}>
+                {unitLabel(u, language)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label htmlFor={id('note')} className="text-sm text-muted">
+          {t('item.note')}
+        </label>
+        <input
+          id={id('note')}
+          className="input w-full"
+          maxLength={200}
+          placeholder={t('item.notePlaceholder')}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </div>
+      <div>
+        <label htmlFor={id('url')} className="text-sm text-muted">
+          {t('item.link')}
+        </label>
+        <input
+          id={id('url')}
+          className="input w-full"
+          inputMode="url"
+          autoCapitalize="off"
+          autoCorrect="off"
+          placeholder="https://…"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+        />
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-warn-text">
+          {error}
+        </p>
+      ) : null}
+      <div className="flex gap-2">
+        <button type="submit" className="btn btn-primary flex-1" disabled={update.isPending}>
+          {t('item.save')}
+        </button>
+        <button type="button" className="btn btn-secondary flex-1" onClick={onDone}>
+          {t('item.cancel')}
+        </button>
+      </div>
+    </form>
+  )
+}

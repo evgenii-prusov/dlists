@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { api } from './client'
-import type { AddItemPayload, LoginPayload, MePayload, ProductPatch, SignupPayload } from './types'
+import type { AddItemPayload, ItemPatch, LoginPayload, MePayload, ProductPatch, SignupPayload } from './types'
 
 /** Session query, shared by useCurrentUser and the router's auth guards. */
 export const currentUserQueryOptions = queryOptions({
@@ -101,6 +101,14 @@ export function useAddItem() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (payload: AddItemPayload) => api.addItem(payload),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['list'] }),
+  })
+}
+
+export function useUpdateItem() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...payload }: ItemPatch & { id: number }) => api.updateItem(id, payload),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['list'] }),
   })
 }

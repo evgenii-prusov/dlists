@@ -29,6 +29,7 @@ export interface ListItem {
   quantity: number | null
   unit: Unit | null
   note: string | null
+  url: string | null
   status: string
   added_by_id: number
   added_at: string
@@ -63,6 +64,15 @@ export interface AddItemPayload {
   quantity?: number
   unit?: Unit
   note?: string
+  url?: string
+}
+
+/** Only the fields sent change; null or '' clears one. */
+export interface ItemPatch {
+  quantity?: number | null
+  unit?: Unit | null
+  note?: string | null
+  url?: string | null
 }
 
 export interface ShoppingTrip {
