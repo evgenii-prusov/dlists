@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, UniqueConstraint, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.types import TypeDecorator
 
 
 class Base(DeclarativeBase):
@@ -12,6 +13,27 @@ class Base(DeclarativeBase):
 
 def _now() -> datetime:
     return datetime.now(UTC)
+
+
+class UTCDateTime(TypeDecorator[datetime]):
+    """A moment in UTC. SQLite keeps no zone, so times are stored as naive UTC and read back as aware UTC.
+
+    Without this, a time read from the database went to the browser with no offset
+    and was shown an hour early in Bavaria (it was taken as local time).
+    """
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect) -> datetime | None:
+        if value is not None and value.tzinfo is not None:
+            value = value.astimezone(UTC).replace(tzinfo=None)
+        return value
+
+    def process_result_value(self, value: datetime | None, dialect) -> datetime | None:
+        if value is not None and value.tzinfo is None:
+            value = value.replace(tzinfo=UTC)
+        return value
 
 
 # Languages for product names, section names and interface/item languages (R10-R12).
@@ -29,7 +51,7 @@ class Household(Base):
     name: Mapped[str] = mapped_column(String(100))
     # Idle time after which an open shopping trip closes by itself (R26, 1-3 hours).
     trip_idle_hours: Mapped[int] = mapped_column(Integer, default=2, server_default="2")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class User(Base):
@@ -42,7 +64,7 @@ class User(Base):
     # Interface and item languages are chosen separately per user (R10, R11).
     ui_language: Mapped[str] = mapped_column(String(2), default="en", server_default="en")
     item_language: Mapped[str] = mapped_column(String(2), default="ru", server_default="ru")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class Store(Base):
@@ -52,7 +74,7 @@ class Store(Base):
     household_id: Mapped[int] = mapped_column(ForeignKey("households.id"), index=True)
     name: Mapped[str] = mapped_column(String(100))
     is_default: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class Section(Base):
@@ -98,7 +120,7 @@ class Product(Base):
     # Set by us, by a keyword rule, or left empty for «Другое» (R15, R16).
     section_id: Mapped[int | None] = mapped_column(ForeignKey("sections.id"))
     default_unit: Mapped[str | None] = mapped_column(String(8))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class ProductAlias(Base):
@@ -138,10 +160,10 @@ class ShoppingTrip(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     household_id: Mapped[int] = mapped_column(ForeignKey("households.id"), index=True)
     store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
-    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
     started_via: Mapped[str] = mapped_column(String(16))  # "button" or "check_off"
-    last_check_off_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_check_off_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
     closed_by: Mapped[str | None] = mapped_column(String(8))  # "user" or "auto"
 
 
@@ -185,12 +207,12 @@ class ListItem(Base):
     # open -> checked (in the cart) -> bought (trip closed); open or checked -> removed.
     status: Mapped[str] = mapped_column(String(16), default="open", server_default="open")
     added_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    added_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
     checked_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
-    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    checked_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
     trip_id: Mapped[int | None] = mapped_column(ForeignKey("shopping_trips.id"), index=True)
     removed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
-    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class Purchase(Base):
@@ -207,5 +229,5 @@ class Purchase(Base):
     quantity: Mapped[float | None] = mapped_column(Float)
     unit: Mapped[str | None] = mapped_column(String(8))
     planned: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
-    purchased_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    purchased_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
     checked_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
