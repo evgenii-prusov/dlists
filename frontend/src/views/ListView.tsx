@@ -92,7 +92,8 @@ export function ListView() {
       const parsed = parseLink(pasted)
       if (parsed) {
         setLink(parsed.url)
-        setText(parsed.name)
+        // A name she typed first stays; otherwise it comes from the link.
+        if (!text.trim()) setText(parsed.name)
         input.current?.focus()
       } else setActionError(t('list.noLinkCopied'))
     } catch {
@@ -139,9 +140,17 @@ export function ListView() {
           setLink(null)
         }}
       />
-      <p className="mt-3 text-muted">{t('list.count', { count })}</p>
+      {/* Above the add box, so the suggestions dropdown under the box never covers it. */}
+      <div className="mt-3 flex min-h-11 items-center justify-between gap-2">
+        <p className="text-muted">{t('list.count', { count })}</p>
+        {canPaste && !link ? (
+          <button type="button" className="btn btn-secondary btn-inline" onClick={() => void pasteLink()}>
+            {t('list.pasteLink')}
+          </button>
+        ) : null}
+      </div>
 
-      <form onSubmit={onAdd} className="relative mt-5 flex items-center gap-2">
+      <form onSubmit={onAdd} className="relative mt-3 flex items-center gap-2">
         <label htmlFor="add-item" className="sr-only">
           {t('list.addLabel')}
         </label>
@@ -201,10 +210,6 @@ export function ListView() {
             ×
           </button>
         </div>
-      ) : canPaste && !text ? (
-        <button type="button" className="btn btn-secondary btn-inline mt-2" onClick={() => void pasteLink()}>
-          {t('list.pasteLink')}
-        </button>
       ) : null}
 
       {toast ? (
