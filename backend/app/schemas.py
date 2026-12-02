@@ -34,6 +34,7 @@ class ListItemIn(msgspec.Struct):
     quantity: float | None = None
     unit: str | None = None
     note: str | None = None
+    list_id: int | None = None  # the first list when omitted
 
 
 class ListItemPatch(msgspec.Struct):
@@ -57,7 +58,25 @@ class ListItemOut(msgspec.Struct):
     checked_at: str | None = None
 
 
+class ShoppingListIn(msgspec.Struct):
+    name: str
+
+
+class ShoppingListPatch(msgspec.Struct):
+    name: str | None = None
+    store_id: int | None = None
+    archived: bool | None = None
+
+
+class ShoppingListOut(msgspec.Struct):
+    id: int
+    name: str
+    store_id: int | None
+    open_items: int
+
+
 class ListOut(msgspec.Struct):
+    list_id: int
     store_id: int
     groups: list[ListGroupOut]
 

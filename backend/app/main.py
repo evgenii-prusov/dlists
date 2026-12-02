@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from . import db
 from .auth import auth_router, session_auth, session_store
 from .catalog_api import catalog_handlers
-from .lists import add_item, get_list, remove_item, update_item
+from .lists import add_item, get_list, list_handlers, remove_item, update_item
 from .models import Base, User
 from .schemas import HealthOut
 from .sections import section_handlers
@@ -81,6 +81,7 @@ def create_app(frontend_dist: Path = FRONTEND_DIST) -> Litestar:
         add_item,
         update_item,
         remove_item,
+        *list_handlers,
         *section_handlers,
         *trip_handlers,
         *settings_handlers,

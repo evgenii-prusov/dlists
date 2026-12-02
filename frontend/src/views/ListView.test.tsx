@@ -231,3 +231,95 @@ describe('list screen', () => {
     expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
   })
 })
+
+/** Two lists, each with its own items, as the server keeps them (R17). */
+function fakeTwoLists() {
+  const lists = [
+    { id: 1, name: 'Продукты', store_id: null, open_items: 1 },
+    { id: 2, name: 'Онлайн', store_id: null, open_items: 1 },
+  ]
+  const item = (id: number, name: string): ListItem => ({
+    id,
+    product_id: id,
+    name,
+    name_language: 'ru',
+    name_is_fallback: false,
+    quantity: null,
+    unit: null,
+    note: null,
+    status: 'open',
+    added_by_id: 1,
+    added_at: new Date().toISOString(),
+    checked_at: null,
+  })
+  const items: Record<number, ListItem[]> = { 1: [item(1, 'Хлеб')], 2: [item(2, 'Батарейки')] }
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = String(input)
+    const method = init?.method ?? 'GET'
+    if (url.includes('/api/auth/me')) return json(user)
+    if (url.endsWith('/api/catalog')) return json({ products: [] })
+    if (url.endsWith('/api/lists') && method === 'GET') return json(lists)
+    if (url.endsWith('/api/lists') && method === 'POST') {
+      const created = { id: 3, name: JSON.parse(String(init?.body)).name, store_id: null, open_items: 0 }
+      lists.push(created)
+      items[3] = []
+      return json(created, 201)
+    }
+    const list = url.match(/\/api\/list(?:\?list_id=(\d+))?$/)
+    if (list && method === 'GET') {
+      const id = Number(list[1] ?? 1)
+      const groups = items[id].length ? [{ section_id: 1, name: 'Другое', name_language: 'ru', items: items[id] }] : []
+      return json({ list_id: id, store_id: 1, groups })
+    }
+    if (url.endsWith('/api/list/items') && method === 'POST') {
+      const body = JSON.parse(String(init?.body))
+      const created = item(50, body.text)
+      items[body.list_id ?? 1].push(created)
+      return json(created, 201)
+    }
+    return json({ detail: 'Not found' }, 404)
+  })
+}
+
+describe('several lists', () => {
+  afterEach(() => window.localStorage.clear())
+
+  it('shows one list at a time and adds to the one shown', async () => {
+    const api = fakeTwoLists()
+    renderList()
+    const picker = await screen.findByRole('group', { name: 'List' })
+    expect(within(picker).getByRole('button', { name: 'Продукты' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByText('Хлеб')).toBeInTheDocument()
+
+    await userEvent.click(within(picker).getByRole('button', { name: 'Онлайн' }))
+    expect(await screen.findByText('Батарейки')).toBeInTheDocument()
+    expect(screen.queryByText('Хлеб')).not.toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText('Add an item'), 'Кабель')
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(await screen.findByText('Кабель')).toBeInTheDocument()
+    expect(api).toHaveBeenCalledWith(
+      '/api/list/items',
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ text: 'Кабель', list_id: 2 }) }),
+    )
+  })
+
+  it('remembers the list this phone showed last', async () => {
+    fakeTwoLists()
+    window.localStorage.setItem('dlists.listId', '2')
+    renderList()
+    expect(await screen.findByText('Батарейки')).toBeInTheDocument()
+  })
+
+  it('creates a list from the + List chip and switches to it', async () => {
+    fakeTwoLists()
+    renderList()
+    await userEvent.click(await screen.findByRole('button', { name: '+ List' }))
+    await userEvent.type(screen.getByLabelText('New list name'), 'Baumarkt{Enter}')
+    const picker = screen.getByRole('group', { name: 'List' })
+    await waitFor(() =>
+      expect(within(picker).getByRole('button', { name: 'Baumarkt' })).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(await screen.findByText('The list is empty. Add what you need above.')).toBeInTheDocument()
+  })
+})

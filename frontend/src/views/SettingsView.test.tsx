@@ -13,7 +13,14 @@ function json(body: unknown, status = 200) {
 }
 
 function fakeApi() {
-  const state = { me: { ...user }, idle: 2 as 1 | 2 | 3 }
+  const state = {
+    me: { ...user },
+    idle: 2 as 1 | 2 | 3,
+    lists: [
+      { id: 1, name: 'Groceries', store_id: null, open_items: 0 },
+      { id: 2, name: 'Online', store_id: null, open_items: 3 },
+    ],
+  }
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input)
     const method = init?.method ?? 'GET'
@@ -29,7 +36,16 @@ function fakeApi() {
       state.idle = JSON.parse(String(init?.body)).trip_idle_hours
       return json({ trip_idle_hours: state.idle, members: [{ id: 1, is_you: true }, { id: 2, is_you: false }] })
     }
-    if (url.includes('/api/list')) return json({ store_id: 1, groups: [] })
+    if (url.endsWith('/api/lists')) return json(state.lists)
+    const listPatch = url.match(/\/api\/lists\/(\d+)$/)
+    if (listPatch && method === 'PATCH') {
+      const body = JSON.parse(String(init?.body))
+      const list = state.lists.find((l) => l.id === Number(listPatch[1]))!
+      if (body.archived) state.lists = state.lists.filter((l) => l !== list)
+      else Object.assign(list, body)
+      return json(list)
+    }
+    if (url.includes('/api/list')) return json({ list_id: 1, store_id: 1, groups: [] })
     return json({ detail: 'Not found' }, 404)
   })
 }
@@ -85,5 +101,26 @@ describe('settings', () => {
     renderSettings()
     expect(await screen.findByText('You')).toBeInTheDocument()
     expect(screen.getByText('Partner')).toBeInTheDocument()
+  })
+
+  it('renames a list and archives only an empty one', async () => {
+    const api = fakeApi()
+    renderSettings()
+    const name = await screen.findByLabelText('List name', { selector: '#list-1' })
+    await userEvent.clear(name)
+    await userEvent.type(name, 'Продукты{Enter}')
+    expect(api).toHaveBeenCalledWith(
+      '/api/lists/1',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ name: 'Продукты' }) }),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Archive Online' }))
+    expect(await screen.findByText('Empty the list first: 3 items are still on it')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Archive Продукты' }))
+    expect(api).toHaveBeenCalledWith(
+      '/api/lists/1',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ archived: true }) }),
+    )
   })
 })

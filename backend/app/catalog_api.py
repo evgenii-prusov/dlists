@@ -222,17 +222,31 @@ async def merge_product(
     if target.default_unit is None:
         target.default_unit = source.default_unit
 
-    target_open = await session.scalar(
-        select(ListItem).where(ListItem.product_id == target.id, ListItem.status == "open")
+    # R19 holds per list: where both are open on the same list, the duplicate's line goes.
+    target_open_lists = set(
+        (
+            await session.execute(
+                select(ListItem.list_id).where(ListItem.product_id == target.id, ListItem.status == "open")
+            )
+        )
+        .scalars()
+        .all()
     )
-    source_open = await session.scalar(
-        select(ListItem).where(ListItem.product_id == source.id, ListItem.status == "open")
+    source_open = (
+        (
+            await session.execute(
+                select(ListItem).where(ListItem.product_id == source.id, ListItem.status == "open")
+            )
+        )
+        .scalars()
+        .all()
     )
-    if target_open is not None and source_open is not None:
-        source_open.status = "removed"
-        source_open.removed_by_id = user.id
-        source_open.removed_at = datetime.now(UTC)
-        await session.flush()
+    for item in source_open:
+        if item.list_id in target_open_lists:
+            item.status = "removed"
+            item.removed_by_id = user.id
+            item.removed_at = datetime.now(UTC)
+    await session.flush()
     await session.execute(
         update(ListItem).where(ListItem.product_id == source.id).values(product_id=target.id)
     )

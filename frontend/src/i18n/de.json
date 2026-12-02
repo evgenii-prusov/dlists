@@ -182,5 +182,18 @@
     "mergeConfirm": "«{{name}}» mit «{{into}}» zusammenführen? Das lässt sich nicht rückgängig machen.",
     "mergeYes": "Ja, zusammenführen",
     "mergeCancel": "Abbrechen"
+  },
+  "lists": {
+    "title": "Listen",
+    "picker": "Liste",
+    "addList": "+ Liste",
+    "newList": "Name der neuen Liste",
+    "newListPlaceholder": "Listenname",
+    "name": "Listenname",
+    "archive": "Archivieren",
+    "archiveNamed": "{{name}} archivieren",
+    "emptyFirst_one": "Leere die Liste zuerst: {{count}} Artikel steht noch darauf",
+    "emptyFirst_other": "Leere die Liste zuerst: {{count}} Artikel stehen noch darauf",
+    "hint": "Zum Beispiel eine Liste für EDEKA, Lidl und dm und eine für Amazon. Archivierte Listen bleiben im Verlauf."
   }
 }

@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from .catalog import display_name
 from .lists import item_out
-from .models import Household, ListItem, Product, Purchase, ShoppingTrip, Store, User
+from .models import Household, ListItem, Product, Purchase, ShoppingList, ShoppingTrip, Store, User
 from .schemas import ListItemOut, ShoppingTripOut
 from .stores import store_for
 
@@ -123,6 +123,8 @@ async def check_item(
         )
         session.add(trip)
         await session.flush()
+    shopping_list = await session.get(ShoppingList, item.list_id)
+    shopping_list.store_id = store.id  # the list remembers where it was last shopped (R23)
     item.status = "checked"
     item.checked_by_id = user.id
     item.checked_at = now
