@@ -68,7 +68,7 @@ test('a copied shop link is pasted onto the list as a named item with its link',
   const link = `https://www.amazon.de/Anker-Powerbank-${stamp}/dp/B0EXAMPLE1?th=1`;
   await page.evaluate((text) => navigator.clipboard.writeText(text), link);
   await page.getByRole('button', { name: 'Paste link' }).click();
-  await expect(page.getByLabel('Add an item')).toHaveValue('Anker Powerbank');
+  await expect(page.getByLabel('Add an item')).toHaveValue('');
   await page.getByLabel('Add an item').fill(`Anker Powerbank ${stamp}`);
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   const open = page.getByRole('link', { name: `Open the link for Anker Powerbank ${stamp}` });

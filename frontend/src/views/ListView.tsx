@@ -9,7 +9,7 @@ import { formatQuantity, splitQuantity } from '../units'
 import { ListPicker } from '../components/ListPicker'
 import { useCurrentList } from '../currentList'
 import { ItemEditor, ItemLink } from '../components/ItemExtras'
-import { parseLink } from '../links'
+import { findLink } from '../links'
 
 function hostOf(url: string): string {
   try {
@@ -72,16 +72,15 @@ export function ListView() {
     }
   }
 
-  /** Typed or pasted text: a link in it is kept aside, and the rest (or the link's words) becomes the name. */
+  /** A link pasted into the box is kept aside; the box keeps only the name she types. */
   function onType(value: string) {
     // Links always arrive by paste (several characters at once); a single typed character is never checked.
-    const parsed = value.length - text.length > 1 ? parseLink(value) : null
-    if (!parsed) {
+    const found = value.length - text.length > 1 ? findLink(value) : null
+    if (!found) {
       setText(value)
       return
     }
-    setLink(parsed.url)
-    setText(parsed.name)
+    setLink(found) // the box keeps what was typed before; she types the name
     input.current?.focus()
   }
 
@@ -89,11 +88,9 @@ export function ListView() {
     setActionError(null)
     try {
       const pasted = await navigator.clipboard.readText()
-      const parsed = parseLink(pasted)
-      if (parsed) {
-        setLink(parsed.url)
-        // A name she typed first stays; otherwise it comes from the link.
-        if (!text.trim()) setText(parsed.name)
+      const found = findLink(pasted)
+      if (found) {
+        setLink(found) // the name is never filled in: she types it (before or after)
         input.current?.focus()
       } else setActionError(t('list.noLinkCopied'))
     } catch {

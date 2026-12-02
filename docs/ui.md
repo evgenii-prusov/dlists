@@ -88,7 +88,7 @@ Top to bottom:
    - if nothing matches and the text has Latin letters, it retries with the keyboard layout swapped (`vjkjrj` → `молоко`) and shows "Wrong keyboard layout? Showing results for “…”";
    - sorted by purchase count, items already on the list last; at most 5 rows plus "Add as a new product";
    - picking an item already on the list doesn't add a second line (R19); it shows a toast.
-   - "Paste link" (secondary) sits above the box, right of the item count, so the dropdown never covers it; it shows until a link is attached. It reads the clipboard; a link found there is attached (a "Link · amazon.de ×" row under the box). A name already typed stays; otherwise the box gets one from the copied text or the URL, else the placeholder "Name for this link". Pasting a link into the box does the same (R19a).
+   - "Paste link" (secondary) sits above the box, right of the item count, so the dropdown never covers it; it shows until a link is attached. It reads the clipboard; a link found there is attached (a "Link · amazon.de ×" row under the box). The name is never filled in: a name already typed stays, and an empty box shows the placeholder "Name for this link". Pasting a link into the box does the same (R19a).
 5. The toast.
 6. Section cards in the default store's walking order, «Другое» last. Each row: name (item language), fallback tag when the name in that language is missing, quantity with units in the item language (R11), × to remove (R20).
 7. "Go shopping" primary button, then the menu.
