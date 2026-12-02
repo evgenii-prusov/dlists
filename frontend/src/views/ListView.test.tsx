@@ -114,11 +114,21 @@ function renderList() {
 afterEach(() => vi.restoreAllMocks())
 
 describe('list screen', () => {
-  it('shows the empty state and the item count', async () => {
+  it('shows the empty state without a count or Go shopping', async () => {
     fakeListApi()
     renderList()
-    expect(await screen.findByText('The list is empty. Add what you need above.')).toBeInTheDocument()
-    expect(screen.getByText('0 items')).toBeInTheDocument()
+    expect(await screen.findByText(/^The list is empty\./)).toBeInTheDocument()
+    expect(screen.queryByText('0 items')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Go shopping' })).not.toBeInTheDocument()
+  })
+
+  it('shows the item count and Go shopping once something is on the list', async () => {
+    fakeListApi()
+    renderList()
+    await userEvent.type(await screen.findByLabelText('Add an item'), 'Молоко')
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(await screen.findByText('1 item')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go shopping' })).toBeInTheDocument()
   })
 
   it('adds an item from the add box and confirms it with a toast', async () => {
@@ -180,7 +190,7 @@ describe('list screen', () => {
     renderList()
     await userEvent.click(await screen.findByRole('button', { name: 'Remove Мыло' }))
     await waitFor(() =>
-      expect(screen.getByText('The list is empty. Add what you need above.')).toBeInTheDocument(),
+      expect(screen.getByText(/^The list is empty\./)).toBeInTheDocument(),
     )
   })
 
@@ -237,7 +247,7 @@ describe('list screen', () => {
   it('does not add an empty item', async () => {
     fakeListApi()
     renderList()
-    await screen.findByText('The list is empty. Add what you need above.')
+    await screen.findByText(/^The list is empty\./)
     expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
   })
 })
@@ -331,7 +341,7 @@ describe('several lists', () => {
     await waitFor(() =>
       expect(within(picker).getByRole('button', { name: 'Baumarkt' })).toHaveAttribute('aria-pressed', 'true'),
     )
-    expect(await screen.findByText('The list is empty. Add what you need above.')).toBeInTheDocument()
+    expect(await screen.findByText(/^The list is empty\./)).toBeInTheDocument()
   })
 })
 

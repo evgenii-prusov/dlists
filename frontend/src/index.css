@@ -200,6 +200,10 @@ body {
   font-size: 22px;
   color: var(--color-muted-2);
 }
+/* Link actions (paste a link, open an item's link) stand out in the accent colour (R19a). */
+.btn-icon.is-accent {
+  color: var(--color-accent);
+}
 .toast {
   padding: 10px 12px;
   border-radius: 10px;
