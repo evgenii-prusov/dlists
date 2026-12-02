@@ -194,3 +194,25 @@ async def test_trip_stats_average_minutes_and_counts() -> None:
     ]
     assert _trip_stats(trips, now) == {"this_week": 1, "this_month": 1, "avg_minutes": 30}
     assert _trip_stats([], now) == {"this_week": 0, "this_month": 0, "avg_minutes": 0}
+
+
+def _has_zone(iso: str | None) -> bool:
+    return iso is not None and datetime.fromisoformat(iso).utcoffset() == timedelta(0)
+
+
+async def test_times_read_back_from_the_database_say_they_are_utc(client: AsyncTestClient) -> None:
+    # SQLite keeps no zone. A time sent without one is read as local time by the
+    # browser, so a trip at 11:00 in Bavaria showed as 10:00.
+    item = await _add(client, "Кефир")
+    trip = (await client.post(f"/api/list/items/{item['id']}/check")).json()
+    assert _has_zone((await _current(client))["started_at"])
+    shown = (await client.get("/api/list?include_checked=true")).json()["groups"][0]["items"][0]
+    assert _has_zone(shown["added_at"]) and _has_zone(shown["checked_at"])
+    await client.post(f"/api/trips/{trip['id']}/finish")
+    saved = (await client.get("/api/trips")).json()["trips"][0]
+    assert _has_zone(saved["started_at"]) and _has_zone(saved["finished_at"])
+    product = (await client.get(f"/api/products/{item['product_id']}")).json()
+    assert _has_zone(product["first_added_at"]) and _has_zone(product["last_bought_at"])
+    catalog = (await client.get("/api/catalog")).json()["products"]
+    bought = next(p for p in catalog if p["id"] == item["product_id"])
+    assert _has_zone(bought["last_bought_at"])
