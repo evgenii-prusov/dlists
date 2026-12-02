@@ -71,16 +71,28 @@ test('a copied shop link is pasted onto the list as a named item with its link',
   await expect(page.getByLabel('Add an item')).toHaveValue('Anker Powerbank');
   await page.getByLabel('Add an item').fill(`Anker Powerbank ${stamp}`);
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-
   const open = page.getByRole('link', { name: `Open the link for Anker Powerbank ${stamp}` });
   await expect(open).toHaveAttribute('href', link);
 
+  // Or type the name first: the suggestions open, and Paste link must still be tappable (not covered).
+  const cable = `Ladekabel ${stamp}`;
+  await page.getByLabel('Add an item').fill(cable);
+  await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeVisible();
+  await page.evaluate((text) => navigator.clipboard.writeText(text), `https://amzn.eu/d/${stamp}`);
+  await page.getByRole('button', { name: 'Paste link' }).click();
+  await expect(page.getByLabel('Add an item')).toHaveValue(cable);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('link', { name: `Open the link for ${cable}` })).toHaveAttribute(
+    'href',
+    `https://amzn.eu/d/${stamp}`,
+  );
+
   // A note, added from the row; it shows under the name on the list and in the shopping view.
   await page.getByRole('button', { name: `Edit Anker Powerbank ${stamp}` }).click();
-  await page.getByLabel('Note').fill('20000 mAh, black');
+  await page.getByLabel('Note').fill(`20000 mAh, black ${stamp}`);
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('20000 mAh, black')).toBeVisible();
+  await expect(page.getByText(`20000 mAh, black ${stamp}`)).toBeVisible();
   await page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Shop' }).click();
-  await expect(page.getByText('20000 mAh, black')).toBeVisible();
+  await expect(page.getByText(`20000 mAh, black ${stamp}`)).toBeVisible();
   await expect(open).toHaveAttribute('href', link);
 });

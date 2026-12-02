@@ -360,6 +360,28 @@ describe('links and notes (the Amazon list)', () => {
     )
   })
 
+  it('keeps a name typed first, then pastes the link onto it', async () => {
+    const api = fakeListApi()
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { readText: vi.fn().mockResolvedValue(amazon) },
+      configurable: true,
+    })
+    renderList()
+    await userEvent.type(await screen.findByLabelText('Add an item'), 'Кабель для телефона')
+    // The suggestions are open now; the button above the box is still there.
+    await userEvent.click(screen.getByRole('button', { name: 'Paste link' }))
+    expect(screen.getByLabelText('Add an item')).toHaveValue('Кабель для телефона')
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(await screen.findByRole('link', { name: 'Open the link for Кабель для телефона' })).toHaveAttribute(
+      'href',
+      amazon,
+    )
+    expect(api).toHaveBeenCalledWith(
+      '/api/list/items',
+      expect.objectContaining({ body: JSON.stringify({ text: 'Кабель для телефона', list_id: undefined, url: amazon }) }),
+    )
+  })
+
   it('asks for a name when a short link has no words', async () => {
     fakeListApi()
     renderList()
