@@ -82,18 +82,18 @@ Both fonts cover Latin, German and Cyrillic. Load from Google Fonts or self-host
 Top to bottom:
 1. Title "List"; list chips (Продукты, Онлайн…, "+ List"), the one this phone showed last preselected; "N items · sorted for EDEKA" (the store this list was last shopped in).
 2. *(1.1, R34–R35)* Bag weight row with a bar. **Do not build in 1.0.**
-3. The add box: plus icon, input with placeholder "Add: молоко, Brot, apples…", × to clear while typing. The border turns `accent` while there is text.
+3. The add box: plus icon, input with placeholder "What do you need?", × to clear while typing. The border turns `accent` while there is text.
 4. The autocomplete dropdown, overlaying the list while typing (R18):
    - matches the start of any word of any name or alias in any language; `ё` = `е`;
    - if nothing matches and the text has Latin letters, it retries with the keyboard layout swapped (`vjkjrj` → `молоко`) and shows "Wrong keyboard layout? Showing results for “…”";
    - sorted by purchase count, items already on the list last; at most 5 rows plus "Add as a new product";
    - picking an item already on the list doesn't add a second line (R19); it shows a toast.
-   - "Paste link" (secondary) sits above the box, right of the item count, so the dropdown never covers it; it shows until a link is attached. It reads the clipboard; a link found there is attached (a "Link · amazon.de ×" row under the box). The name is never filled in: a name already typed stays, and an empty box shows the placeholder "Name for this link". Pasting a link into the box does the same (R19a).
+   - A link icon (accent) inside the box at its right edge pastes a link, like a search field's microphone; the dropdown opens below the box, so it never covers it. It shows until a link is attached. It reads the clipboard; a link found there is attached (a "Link · amazon.de ×" row under the box). The name is never filled in: a name already typed stays, and an empty box shows the placeholder "Name for this link". Pasting a link into the box does the same (R19a).
 5. The toast.
 6. Section cards in the default store's walking order, «Другое» last. Each row: name (item language), fallback tag when the name in that language is missing, quantity with units in the item language (R11), × to remove (R20).
 7. "Go shopping" primary button, then the menu.
 
-Empty state: "The list is empty. Add what you need above."
+Empty state: "The list is empty. Type what you need, or copy a link in a shop and tap 🔗 in the box." (the link icon inline). While the list is empty, the item count and "Go shopping" are hidden.
 
 ### Shopping (`prototype/Shopping.dc.html`): R23–R27
 

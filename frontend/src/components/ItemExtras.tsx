@@ -12,6 +12,27 @@ function withScheme(url: string): string {
   return url && !/^[a-z][a-z0-9+.-]*:/i.test(url) ? `https://${url}` : url
 }
 
+/** Lucide "link", 1.8 px stroke: the paste-a-link action in the add box and its hint. */
+export function LinkIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="inline-block align-[-0.15em]"
+    >
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </svg>
+  )
+}
+
 /** A link icon (Lucide "external-link", 1.8 px stroke) that opens the item's page in a new tab. */
 export function ItemLink({ item }: { item: ListItem }) {
   const { t } = useTranslation()
@@ -21,7 +42,7 @@ export function ItemLink({ item }: { item: ListItem }) {
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="btn-icon text-accent"
+      className="btn-icon is-accent"
       aria-label={t('item.openLink', { name: item.name })}
     >
       <svg

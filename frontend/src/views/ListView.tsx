@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ApiError } from '../api/client'
 import type { ItemLanguage, ListItem } from '../api/types'
@@ -8,7 +8,7 @@ import { searchCatalog, type Suggestion } from '../search'
 import { formatQuantity, splitQuantity } from '../units'
 import { ListPicker } from '../components/ListPicker'
 import { useCurrentList } from '../currentList'
-import { ItemEditor, ItemLink } from '../components/ItemExtras'
+import { ItemEditor, ItemLink, LinkIcon } from '../components/ItemExtras'
 import { findLink } from '../links'
 
 function hostOf(url: string): string {
@@ -137,29 +137,35 @@ export function ListView() {
           setLink(null)
         }}
       />
-      {/* Above the add box, so the suggestions dropdown under the box never covers it. */}
-      <div className="mt-3 flex min-h-11 items-center justify-between gap-2">
-        <p className="text-muted">{t('list.count', { count })}</p>
-        {canPaste && !link ? (
-          <button type="button" className="btn btn-secondary btn-inline" onClick={() => void pasteLink()}>
-            {t('list.pasteLink')}
-          </button>
-        ) : null}
-      </div>
+      {count > 0 ? <p className="mt-3 text-muted">{t('list.count', { count })}</p> : null}
 
-      <form onSubmit={onAdd} className="relative mt-3 flex items-center gap-2">
+      <form onSubmit={onAdd} className="relative mt-4 flex items-center gap-2">
         <label htmlFor="add-item" className="sr-only">
           {t('list.addLabel')}
         </label>
-        <input
-          id="add-item"
-          ref={input}
-          className="input min-w-0 flex-1"
-          placeholder={link ? t('list.linkNamePlaceholder') : t('list.addPlaceholder')}
-          value={text}
-          onChange={(e) => onType(e.target.value)}
-          autoComplete="off"
-        />
+        {/* The paste-a-link icon sits inside the box, like a search field's microphone (R19a). */}
+        <div className="relative min-w-0 flex-1">
+          <input
+            id="add-item"
+            ref={input}
+            className={`input w-full ${canPaste && !link ? 'pr-12' : ''}`}
+            placeholder={link ? t('list.linkNamePlaceholder') : t('list.addPlaceholder')}
+            value={text}
+            onChange={(e) => onType(e.target.value)}
+            autoComplete="off"
+          />
+          {canPaste && !link ? (
+            <button
+              type="button"
+              className="btn-icon is-accent absolute top-0.5 right-0.5"
+              aria-label={t('list.pasteLink')}
+              title={t('list.pasteLink')}
+              onClick={() => void pasteLink()}
+            >
+              <LinkIcon />
+            </button>
+          ) : null}
+        </div>
         <button type="submit" className="btn btn-primary btn-inline" disabled={add.isPending || !text.trim()}>
           {t('list.add')}
         </button>
@@ -227,7 +233,9 @@ export function ListView() {
           {t('common.genericError')}
         </p>
       ) : count === 0 ? (
-        <p className="mt-8 text-muted">{t('list.empty')}</p>
+        <p className="mt-8 text-muted">
+          {canPaste ? <Trans i18nKey="list.emptyWithLink" components={{ icon: <LinkIcon size={18} /> }} /> : t('list.empty')}
+        </p>
       ) : (
         groups.map((group) => (
           <section key={group.section_id} className="mt-6" aria-label={group.name}>
@@ -282,9 +290,11 @@ export function ListView() {
         ))
       )}
 
-      <Link to="/shop" className="btn btn-primary mt-8 w-full">
-        {t('list.goShopping')}
-      </Link>
+      {count > 0 ? (
+        <Link to="/shop" className="btn btn-primary mt-8 w-full">
+          {t('list.goShopping')}
+        </Link>
+      ) : null}
     </main>
   )
 }

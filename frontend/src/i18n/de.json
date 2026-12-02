@@ -45,13 +45,13 @@
     "count_one": "{{count}} Artikel",
     "count_other": "{{count}} Artikel",
     "addLabel": "Artikel hinzufügen",
-    "addPlaceholder": "Hinzufügen: Milch, Brot, Äpfel…",
+    "addPlaceholder": "Was brauchst du?",
     "add": "Hinzufügen",
     "added": "{{name}} hinzugefügt",
     "alreadyOnList": "{{name}} steht schon auf der Liste",
     "removed": "{{name}} entfernt",
     "remove": "{{name}} entfernen",
-    "empty": "Die Liste ist leer. Trage oben ein, was du brauchst.",
+    "empty": "Die Liste ist leer. Schreib oben, was du brauchst.",
     "goShopping": "Einkaufen",
     "suggestions": "Vorschläge",
     "onList": "Schon auf der Liste",
@@ -65,7 +65,8 @@
     "linkNamePlaceholder": "Name für diesen Link",
     "dropLink": "Link entfernen",
     "noLinkCopied": "Im Kopierten ist kein Link",
-    "pasteBlocked": "Der Browser hat das Einfügen nicht erlaubt. Lange auf das Feld drücken und „Einsetzen“ wählen."
+    "pasteBlocked": "Der Browser hat das Einfügen nicht erlaubt. Lange auf das Feld drücken und „Einsetzen“ wählen.",
+    "emptyWithLink": "Die Liste ist leer. Schreib, was du brauchst, oder kopiere einen Link im Shop und tippe im Feld auf <icon/>."
   },
   "shop": {
     "tripStarted": "Einkauf gestartet {{time}}",
