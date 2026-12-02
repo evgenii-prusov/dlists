@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ApiError } from '../api/client'
@@ -8,6 +8,16 @@ import { searchCatalog, type Suggestion } from '../search'
 import { formatQuantity, splitQuantity } from '../units'
 import { ListPicker } from '../components/ListPicker'
 import { useCurrentList } from '../currentList'
+import { ItemEditor, ItemLink } from '../components/ItemExtras'
+import { parseLink } from '../links'
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
 
 type Toast = { kind: 'added' | 'already' | 'removed'; name: string } | null
 
@@ -22,8 +32,13 @@ export function ListView() {
   const remove = useRemoveItem()
   const catalog = useCatalog()
   const [text, setText] = useState('')
+  // A link pasted or typed into the add box goes on the new item; the box then holds its name.
+  const [link, setLink] = useState<string | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const canPaste = typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function'
   const [toast, setToast] = useState<Toast>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [editing, setEditing] = useState<number | null>(null)
 
   useEffect(() => {
     if (!toast) return
@@ -44,11 +59,44 @@ export function ListView() {
     if (!name) return
     setActionError(null)
     try {
-      const { data: item, status } = await add.mutateAsync({ text: name, list_id: listId })
+      const { data: item, status } = await add.mutateAsync({
+        text: name,
+        list_id: listId,
+        ...(link ? { url: link } : {}),
+      })
       setToast({ kind: status === 200 ? 'already' : 'added', name: item.name })
       setText('')
+      setLink(null)
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : t('common.genericError'))
+    }
+  }
+
+  /** Typed or pasted text: a link in it is kept aside, and the rest (or the link's words) becomes the name. */
+  function onType(value: string) {
+    // Links always arrive by paste (several characters at once); a single typed character is never checked.
+    const parsed = value.length - text.length > 1 ? parseLink(value) : null
+    if (!parsed) {
+      setText(value)
+      return
+    }
+    setLink(parsed.url)
+    setText(parsed.name)
+    input.current?.focus()
+  }
+
+  async function pasteLink() {
+    setActionError(null)
+    try {
+      const pasted = await navigator.clipboard.readText()
+      const parsed = parseLink(pasted)
+      if (parsed) {
+        setLink(parsed.url)
+        setText(parsed.name)
+        input.current?.focus()
+      } else setActionError(t('list.noLinkCopied'))
+    } catch {
+      setActionError(t('list.pasteBlocked'))
     }
   }
 
@@ -85,7 +133,12 @@ export function ListView() {
   return (
     <main className="page pt-10 pb-6">
       <h1 className="screen-title">{t('list.title')}</h1>
-      <ListPicker onChange={() => setText('')} />
+      <ListPicker
+        onChange={() => {
+          setText('')
+          setLink(null)
+        }}
+      />
       <p className="mt-3 text-muted">{t('list.count', { count })}</p>
 
       <form onSubmit={onAdd} className="relative mt-5 flex items-center gap-2">
@@ -94,16 +147,17 @@ export function ListView() {
         </label>
         <input
           id="add-item"
+          ref={input}
           className="input min-w-0 flex-1"
-          placeholder={t('list.addPlaceholder')}
+          placeholder={link ? t('list.linkNamePlaceholder') : t('list.addPlaceholder')}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => onType(e.target.value)}
           autoComplete="off"
         />
         <button type="submit" className="btn btn-primary btn-inline" disabled={add.isPending || !text.trim()}>
           {t('list.add')}
         </button>
-        {text.trim() ? (
+        {text.trim() && !link ? (
           <div className="suggestions" role="listbox" aria-label={t('list.suggestions')}>
             {search.layoutQuery ? (
               <p className="suggestion-hint">{t('list.layoutHint', { text: search.layoutQuery })}</p>
@@ -139,6 +193,19 @@ export function ListView() {
           </div>
         ) : null}
       </form>
+      {link ? (
+        <div className="mt-2 flex items-center gap-2 text-sm text-muted">
+          <span className="tag tag-positive">{t('list.linkAttached')}</span>
+          <span className="min-w-0 flex-1 truncate">{hostOf(link)}</span>
+          <button type="button" className="btn-icon" aria-label={t('list.dropLink')} onClick={() => setLink(null)}>
+            ×
+          </button>
+        </div>
+      ) : canPaste && !text ? (
+        <button type="button" className="btn btn-secondary btn-inline mt-2" onClick={() => void pasteLink()}>
+          {t('list.pasteLink')}
+        </button>
+      ) : null}
 
       {toast ? (
         <p role="status" className="toast mt-3">
@@ -168,25 +235,44 @@ export function ListView() {
             </h2>
             <ul className="card divide-y divide-line-soft">
               {group.items.map((item) => (
-                <li key={item.id} className="flex min-h-14 items-center gap-3 px-4 py-2">
-                  <div className="min-w-0 flex-1">
-                    <span className="[overflow-wrap:anywhere]">{item.name}</span>
-                    {item.name_is_fallback ? (
-                      <span className="tag tag-warn ml-2">{item.name_language.toUpperCase()}</span>
-                    ) : null}
-                    {item.quantity !== null ? (
-                      <div className="text-sm text-muted">{formatQuantity(item.quantity, item.unit, language)}</div>
-                    ) : null}
+                <li key={item.id}>
+                  <div className="flex min-h-14 items-center gap-1 py-2 pr-2 pl-4">
+                    <button
+                      type="button"
+                      className="min-w-0 flex-1 text-left"
+                      aria-expanded={editing === item.id}
+                      aria-label={t('item.edit', { name: item.name })}
+                      onClick={() => setEditing(editing === item.id ? null : item.id)}
+                    >
+                      <span className="[overflow-wrap:anywhere]">{item.name}</span>
+                      {item.name_is_fallback ? (
+                        <span className="tag tag-warn ml-2">{item.name_language.toUpperCase()}</span>
+                      ) : null}
+                      {item.quantity !== null || item.note ? (
+                        <span className="block text-sm text-muted [overflow-wrap:anywhere]">
+                          {[
+                            item.note,
+                            item.quantity !== null ? formatQuantity(item.quantity, item.unit, language) : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      ) : null}
+                    </button>
+                    <ItemLink item={item} />
+                    <button
+                      type="button"
+                      className="btn-icon"
+                      aria-label={t('list.remove', { name: item.name })}
+                      disabled={remove.isPending}
+                      onClick={() => onRemove(item)}
+                    >
+                      ×
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="btn-icon"
-                    aria-label={t('list.remove', { name: item.name })}
-                    disabled={remove.isPending}
-                    onClick={() => onRemove(item)}
-                  >
-                    ×
-                  </button>
+                  {editing === item.id ? (
+                    <ItemEditor item={item} language={language} onDone={() => setEditing(null)} />
+                  ) : null}
                 </li>
               ))}
             </ul>

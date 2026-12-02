@@ -22,6 +22,7 @@ function item(id: number, name: string, status = 'open'): ListItem {
     quantity: null,
     unit: null,
     note: null,
+    url: null,
     status,
     added_by_id: 1,
     added_at: new Date().toISOString(),

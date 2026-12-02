@@ -200,3 +200,37 @@ async def test_both_of_us_see_the_same_lists(client: AsyncTestClient, anon_clien
 async def test_an_unknown_list_is_not_found(client: AsyncTestClient) -> None:
     assert (await client.get("/api/list?list_id=999")).status_code == 404
     assert (await client.post("/api/list/items", json={"text": "x", "list_id": 999})).status_code == 404
+
+
+# Note and link on an item (the Amazon list)
+
+
+async def test_an_item_carries_a_note_and_a_link(client: AsyncTestClient) -> None:
+    link = "https://www.amazon.de/dp/B0EXAMPLE?th=1"
+    item = (
+        await client.post("/api/list/items", json={"text": "Чехол", "note": " black ", "url": link})
+    ).json()
+    assert item["note"] == "black" and item["url"] == link
+    shown = flat(await client.get("/api/list"))[0]
+    assert shown["note"] == "black" and shown["url"] == link
+
+
+async def test_note_link_and_quantity_can_be_changed_and_cleared(client: AsyncTestClient) -> None:
+    item = (
+        await client.post("/api/list/items", json={"text": "Кабель", "quantity": 2, "unit": "pcs"})
+    ).json()
+    resp = await client.patch(
+        f"/api/list/items/{item['id']}", json={"note": "USB-C, 2 m", "url": "http://example.com/cable"}
+    )
+    assert resp.json()["note"] == "USB-C, 2 m" and resp.json()["quantity"] == 2  # unsent fields stay
+    resp = await client.patch(
+        f"/api/list/items/{item['id']}", json={"note": "", "url": None, "quantity": None}
+    )
+    assert resp.json()["note"] is None and resp.json()["url"] is None and resp.json()["quantity"] is None
+
+
+@pytest.mark.parametrize("bad", ["javascript:alert(1)", "amazon.de/dp/1", "ftp://example.com/x", "https://"])
+async def test_only_web_links_are_accepted(client: AsyncTestClient, bad: str) -> None:
+    item = (await client.post("/api/list/items", json={"text": "Кабель"})).json()
+    assert (await client.patch(f"/api/list/items/{item['id']}", json={"url": bad})).status_code == 400
+    assert (await client.post("/api/list/items", json={"text": "Мыло", "url": bad})).status_code == 400

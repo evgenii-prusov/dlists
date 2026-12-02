@@ -101,7 +101,7 @@ The product catalog is the core: every way of naming a thing («молоко», 
 | `product_alias` | product_id, text, normalized, language (ru/de/en/receipt), source (user/ai/receipt) | Every other name for it; unique on `normalized` within the household |
 | `section_rule` | pattern (for example `молок*`, `kefir`), section_id, priority | Hand-written rules used when a product has no section yet |
 | `shopping_list` | id, name, position, store_id (nullable: the store it was last shopped in), archived_at (nullable) | A named list (groceries, online…). Archived, never deleted |
-| `list_item` | list_id, product_id, quantity, unit, note, status (open/checked/bought/removed), added_by, added_via, added_at, checked_at, checked_by, trip_id, input_id | An entry on the list; its timestamps are kept for history |
+| `list_item` | list_id, product_id, quantity, unit, note, url (http/https only), status (open/checked/bought/removed), added_by, added_via, added_at, checked_at, checked_by, trip_id, input_id | An entry on the list; its timestamps are kept for history |
 | `shopping_trip` | store_id, started_at, started_via (button/check-off), last_check_off_at, finished_at, closed_by (user/auto), receipt_id | One visit to one store; groups the check-offs a receipt is matched against |
 | `purchase` | product_id, store_id, trip_id, list_item_id, receipt_line_id, purchased_at, quantity, unit, price_eur, unit_price_eur, planned, status (unconfirmed/confirmed) | One bought item: from a check-off, a receipt line, or by hand |
 | `receipt` | store_id, trip_id, purchased_at, total_eur, image path, raw text, parse result (JSON), status (parsed/reviewed) | One scanned receipt |

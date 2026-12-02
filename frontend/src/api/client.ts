@@ -9,6 +9,7 @@ import type {
   AddItemPayload,
   Household,
   MePayload,
+  ItemPatch,
   ListItem,
   ListResponse,
   LoginPayload,
@@ -132,7 +133,7 @@ export const api = {
   finishTrip: (id: number) => request<{ kept: boolean }>(`/api/trips/${id}/finish`, { method: 'POST' }),
   addItem: (payload: AddItemPayload) =>
     requestWithStatus<ListItem>('/api/list/items', { method: 'POST', body: JSON.stringify(payload) }),
-  updateItem: (id: number, payload: { quantity?: number; unit?: string; note?: string }) =>
+  updateItem: (id: number, payload: ItemPatch) =>
     request<ListItem>(`/api/list/items/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   removeItem: (id: number) => request<void>(`/api/list/items/${id}`, { method: 'DELETE' }),
 }
