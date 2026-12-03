@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createAppRouter } from '../router'
 import type { ListItem, User } from '../api/types'
+import { hasDraft } from '../appUpdate'
 
 const user: User = {
   id: 1,
@@ -120,6 +121,19 @@ describe('list screen', () => {
     expect(await screen.findByText(/^The list is empty\./)).toBeInTheDocument()
     expect(screen.queryByText('0 items')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Go shopping' })).not.toBeInTheDocument()
+  })
+
+  it('marks the add box as a draft while it holds text, so an app update never reloads over it', async () => {
+    fakeListApi()
+    renderList()
+    const box = await screen.findByLabelText('Add an item')
+    expect(hasDraft()).toBe(false)
+    await userEvent.type(box, 'Мол')
+    box.blur()
+    expect(hasDraft()).toBe(true)
+    await userEvent.clear(box)
+    box.blur()
+    expect(hasDraft()).toBe(false)
   })
 
   it('shows the item count and Go shopping once something is on the list', async () => {

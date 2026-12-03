@@ -82,6 +82,8 @@ Both clients reach the same container through Caddy; the two AI services sit out
 
 **Live updates.** The web app re-fetches the open list every 5 seconds and whenever the tab regains focus. That is enough for two people; server push (SSE) can come later.
 
+**App updates.** The app is used from the iPhone Home Screen, which has no reload button and resumes the page from memory. The backend sends `Cache-Control: no-cache` for `index.html` and every non-API path, and `immutable` for the content-hashed `/assets/*` (a missing asset is a 404, never the app shell). Each time the app returns to the foreground it fetches `/` and compares the bundle name with its own; after a deploy it reloads itself, unless the add box holds text or a link, an item editor is open, or a field has focus. No service worker.
+
 **Accounts.** Reuse dtasks auth (email and password, invite code, sessions). My wife links Telegram once: the web app shows a one-time link `t.me/<bot>?start=<code>`, and the bot then stores her Telegram user id. The bot ignores every chat it does not know.
 
 **Secrets in `.env`:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `STT_API_KEY`, `LLM_API_KEY`, plus the dtasks ones. **Running cost:** the VM already exists; API calls are roughly $1–3 per month for two people.
