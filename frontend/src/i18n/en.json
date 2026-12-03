@@ -51,7 +51,7 @@
     "alreadyOnList": "{{name}} is already on the list",
     "removed": "Removed {{name}}",
     "remove": "Remove {{name}}",
-    "empty": "The list is empty. Type what you need above.",
+    "empty": "The list is empty. Type what you need, or paste a link.",
     "goShopping": "Go shopping",
     "suggestions": "Suggestions",
     "onList": "On the list",
@@ -65,8 +65,7 @@
     "linkNamePlaceholder": "Name for this link",
     "dropLink": "Remove the link",
     "noLinkCopied": "There is no link in what you copied",
-    "pasteBlocked": "The browser did not allow pasting. Long-press the box and choose Paste.",
-    "emptyWithLink": "The list is empty. Type what you need, or copy a link in a shop and tap <icon/> in the box."
+    "pasteBlocked": "The browser did not allow pasting. Long-press the box and choose Paste."
   },
   "shop": {
     "tripStarted": "Trip started {{time}}",
