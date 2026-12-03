@@ -99,7 +99,7 @@ The product catalog is the core: every way of naming a thing («молоко», 
 | `store` | id, name, is_default | EDEKA, Aldi, Lidl… |
 | `section` | id, name_ru, name_de, name_en | Shared across stores: «Овощи и фрукты», «Орехи», «Молочка и яйца», «Хлеб», «Чай, кофе, какао», «Другое»… |
 | `store_section` | store_id, section_id, position | The walking order of sections in one store |
-| `product` | id, name_ru, name_de, name_en (at least one), first_language, section_id (nullable), default_unit, piece_weight_g (nullable), weight_source (user/ai/receipt), weight_samples | One real-world product, with a display name in each language |
+| `product` | id, name_ru, name_de, name_en (at least one), first_language, section_id (nullable), default_unit, piece_weight_g (nullable), weight_source (user/ai/receipt), weight_samples, deleted_at (nullable) | One real-world product, with a display name in each language. Deleted by hand = `deleted_at` set: hidden, never erased (R13a) |
 | `product_alias` | product_id, text, normalized, language (ru/de/en/receipt), source (user/ai/receipt) | Every other name for it; unique on `normalized` within the household |
 | `section_rule` | pattern (for example `молок*`, `kefir`), section_id, priority | Hand-written rules used when a product has no section yet |
 | `shopping_list` | id, name, position, store_id (nullable: the store it was last shopped in), archived_at (nullable) | A named list (groceries, online…). Archived, never deleted |
@@ -236,6 +236,7 @@ The web app and the bot use the same add, check and parse logic on the server; t
 | GET | `/api/catalog` | All products with aliases, section and purchase counts, for autocomplete (with ETag) |
 | POST | `/api/products` | Create a product; the server picks its section |
 | PATCH | `/api/products/{id}` | Rename, change section, add or remove aliases |
+| DELETE | `/api/products/{id}` | Hide a product (R13a): sets `deleted_at`, marks its open items removed, drops its aliases |
 | GET | `/api/products/{id}/prices` | Price history, by store |
 | GET, POST, PATCH | `/api/lists` | Named lists, in order: create, rename, archive (409 while it has items or is the last one) |
 | GET | `/api/list?list_id=&store_id=` | One list's open and checked items (the first list by default), grouped in the section order of the given store, else the store the list was last shopped in, else the default store, with the bag weight (known total, count without weight, carry limit) |

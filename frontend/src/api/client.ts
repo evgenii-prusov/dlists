@@ -120,6 +120,7 @@ export const api = {
     request<ProductDetail>(`/api/products/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   mergeProduct: (id: number, intoId: number) =>
     request<ProductDetail>(`/api/products/${id}/merge`, { method: 'POST', body: JSON.stringify({ into_id: intoId }) }),
+  deleteProduct: (id: number) => request<void>(`/api/products/${id}`, { method: 'DELETE' }),
   rules: () => request<SectionRule[]>('/api/section-rules'),
   createRule: (payload: { pattern: string; section_id: number }) =>
     request<SectionRule>('/api/section-rules', { method: 'POST', body: JSON.stringify(payload) }),

@@ -187,7 +187,13 @@
     "mergeButton": "Merge",
     "mergeConfirm": "Merge «{{name}}» into «{{into}}»? This cannot be undone.",
     "mergeYes": "Yes, merge",
-    "mergeCancel": "Cancel"
+    "mergeCancel": "Cancel",
+    "delete": "Delete product",
+    "deleteIntro": "A typo or a test entry? Delete it: it leaves the catalog, the suggestions and the open lists. Past trips keep it.",
+    "deleteButton": "Delete",
+    "deleteConfirm": "Delete «{{name}}»?",
+    "deleteYes": "Yes, delete",
+    "deleteCancel": "Cancel"
   },
   "lists": {
     "title": "Lists",

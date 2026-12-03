@@ -44,6 +44,7 @@ Simple and easy: shared lists in the browser, all infrastructure in place. No Te
 
 ### Catalog, sections and store order
 - R13. Every name for a product maps to one product (aliases).
+- R13a. A product added by mistake (a typo, a test entry) can be deleted from its page in Settings → Product catalog. It leaves the catalog, the suggestions and the open lists; it is hidden, not erased, so past trips keep it. Its names become free: typing one later creates a new product.
 - R14. I define sections (vegetables and fruit, nuts, dairy and eggs, bread, tea/coffee/cocoa, other…) and their walking order per store.
 - R15. Section for a new product: its own saved section → my keyword rules → "Other". The answer is saved.
 - R16. Moving an item to another section overwrites the product's section for good.

@@ -187,7 +187,13 @@
     "mergeButton": "Zusammenführen",
     "mergeConfirm": "«{{name}}» mit «{{into}}» zusammenführen? Das lässt sich nicht rückgängig machen.",
     "mergeYes": "Ja, zusammenführen",
-    "mergeCancel": "Abbrechen"
+    "mergeCancel": "Abbrechen",
+    "delete": "Produkt löschen",
+    "deleteIntro": "Tippfehler oder Testeintrag? Löschen: Es verschwindet aus Katalog, Vorschlägen und offenen Listen. Frühere Einkäufe behalten es.",
+    "deleteButton": "Löschen",
+    "deleteConfirm": "«{{name}}» löschen?",
+    "deleteYes": "Ja, löschen",
+    "deleteCancel": "Abbrechen"
   },
   "lists": {
     "title": "Listen",

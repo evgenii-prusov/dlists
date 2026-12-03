@@ -2,6 +2,10 @@ from __future__ import annotations
 
 import pytest
 from litestar.testing import AsyncTestClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import async_sessionmaker
+
+from app.models import ListItem, Product
 
 pytestmark = pytest.mark.anyio
 
@@ -116,3 +120,39 @@ async def test_merge_into_itself_is_refused(client: AsyncTestClient) -> None:
     product = await _product(client)
     resp = await client.post(f"/api/products/{product['id']}/merge", json={"into_id": product["id"]})
     assert resp.status_code == 400
+
+
+async def test_delete_hides_the_product_and_takes_it_off_the_list(client: AsyncTestClient) -> None:
+    garbage = await _product(client, "asdf")
+    keep = await _product(client, "Хлеб")
+    assert (await client.delete(f"/api/products/{garbage['id']}")).status_code == 204
+    assert (await client.get(f"/api/products/{garbage['id']}")).status_code == 404
+    catalog = (await client.get("/api/catalog")).json()["products"]
+    assert [p["id"] for p in catalog] == [keep["id"]]
+    items = [i for g in (await client.get("/api/list")).json()["groups"] for i in g["items"]]
+    assert [i["product_id"] for i in items] == [keep["id"]]
+    # Gone from the catalog: it cannot be added by id, deleted again, or merged into.
+    assert (await client.post("/api/list/items", json={"product_id": garbage["id"]})).status_code == 404
+    assert (await client.delete(f"/api/products/{garbage['id']}")).status_code == 404
+    merge = await client.post(f"/api/products/{keep['id']}/merge", json={"into_id": garbage["id"]})
+    assert merge.status_code == 404
+
+
+async def test_typing_a_deleted_products_name_creates_a_fresh_product(client: AsyncTestClient) -> None:
+    old = await _product(client, "Молоко")
+    await client.delete(f"/api/products/{old['id']}")
+    item = (await client.post("/api/list/items", json={"text": "молоко"})).json()
+    assert item["product_id"] != old["id"]
+    assert (await client.get(f"/api/products/{item['product_id']}")).json()["aliases"] == ["молоко"]
+
+
+async def test_deleting_keeps_history_rows(client: AsyncTestClient, db: async_sessionmaker) -> None:
+    product = await _product(client, "asdf")
+    await client.delete(f"/api/products/{product['id']}")
+    async with db() as session:
+        row = await session.get(Product, product["id"])
+        assert row is not None and row.deleted_at is not None
+        item = (
+            await session.execute(select(ListItem).where(ListItem.product_id == product["id"]))
+        ).scalar_one()
+        assert item.status == "removed" and item.removed_at is not None

@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from litestar import Request, Response, get, patch, post
+from litestar import delete as delete_route
 from litestar.exceptions import ClientException, NotFoundException
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,7 +29,9 @@ async def get_catalog(request: Request, session: AsyncSession, user: User) -> Re
     products = (
         (
             await session.execute(
-                select(Product).where(Product.household_id == user.household_id).order_by(Product.id)
+                select(Product)
+                .where(Product.household_id == user.household_id, Product.deleted_at.is_(None))
+                .order_by(Product.id)
             )
         )
         .scalars()
@@ -266,11 +269,31 @@ async def merge_product(
     return await get_product.fn(target.id, session, user)  # type: ignore[attr-defined]
 
 
+@delete_route("/api/products/{product_id:int}", status_code=204)
+async def delete_product(product_id: int, session: AsyncSession, user: User) -> None:
+    """Drop a product from the catalog (a typo, a test entry). Nothing is hard-deleted.
+
+    The product row stays, marked deleted, so old items and purchases keep their
+    names. Its open list lines are marked removed. Its aliases go, so typing one of
+    its names later creates a fresh product instead of finding this one.
+    """
+    product = await _own_product(session, user, product_id)
+    now = datetime.now(UTC)
+    product.deleted_at = now
+    await session.execute(
+        update(ListItem)
+        .where(ListItem.product_id == product.id, ListItem.status == "open")
+        .values(status="removed", removed_by_id=user.id, removed_at=now)
+    )
+    await session.execute(delete(ProductAlias).where(ProductAlias.product_id == product.id))
+    await session.commit()
+
+
 async def _own_product(session: AsyncSession, user: User, product_id: int) -> Product:
     product = await session.get(Product, product_id)
-    if product is None or product.household_id != user.household_id:
+    if product is None or product.household_id != user.household_id or product.deleted_at is not None:
         raise NotFoundException(detail="Product not found")
     return product
 
 
-catalog_handlers.extend([get_product, update_product, merge_product])
+catalog_handlers.extend([get_product, update_product, merge_product, delete_product])
