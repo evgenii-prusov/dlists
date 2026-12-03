@@ -66,7 +66,7 @@ Both fonts cover Latin, German and Cyrillic. Load from Google Fonts or self-host
 
 - **Bottom menu:** List · Shop · Trips · Settings, icon above label, active item in `accent`.
 - **Section card:** uppercase label row ("1. ОВОЩИ И ФРУКТЫ" with the count on the right), then a white card with rows split by `line-soft`. In the shopping view the label carries the walking-order number.
-- **Item row (list):** name, an optional language-fallback tag (`DE`), the note and quantity in `muted` ("black, size M · 2 pcs"), a link icon when the item has a link (R19a), and a 44 px remove (×) button. Tapping the name opens an inline editor: quantity and unit, note, link, Save / Cancel.
+- **Item row (list):** name, an optional language-fallback tag (`DE`), the note and quantity in `muted` ("black, size M · 2 pcs"), a link icon when the item has a link (R19a), and a 44 px remove button with a trash icon. Tapping the name opens an inline editor: quantity and unit, note, link, Save / Cancel. Remove is never a ×: next to an open editor a × reads as "close".
 - **Check row (shopping):** the whole row is one button: a 24 px empty circle, the name at 17 px and the quantity. Checked: a filled `accent` circle with a white tick, the name struck through in `checked-text`; the row moves to the "In the cart" group, newest first.
 - **Suggestion row (autocomplete):** name, its section underneath, and a tag on the right: "On the list" (neutral), "Bought 12×" or "In catalog" (positive). The last row is always "Add “…” as a new product".
 - **Tag:** small round label. Positive: `accent-dark` on `accent-soft`. Warning: `warn-text` on `warn-soft`. Neutral: `muted` on `line-soft`.
@@ -90,7 +90,7 @@ Top to bottom:
    - picking an item already on the list doesn't add a second line (R19); it shows a toast.
    - A link icon (accent) inside the box at its right edge pastes a link, like a search field's microphone; the dropdown opens below the box, so it never covers it. It shows until a link is attached. It reads the clipboard; a link found there is attached (a "Link · amazon.de ×" row under the box). The name is never filled in: a name already typed stays, and an empty box shows the placeholder "Name for this link". Pasting a link into the box does the same (R19a).
 5. The toast.
-6. Section cards in the default store's walking order, «Другое» last. Each row: name (item language), fallback tag when the name in that language is missing, quantity with units in the item language (R11), × to remove (R20).
+6. Section cards in the default store's walking order, «Другое» last. Each row: name (item language), fallback tag when the name in that language is missing, quantity with units in the item language (R11), a trash icon to remove (R20).
 7. "Go shopping" primary button, then the menu.
 
 Empty state: "The list is empty. Type what you need, or paste a link." While the list is empty, the item count and "Go shopping" are hidden.
