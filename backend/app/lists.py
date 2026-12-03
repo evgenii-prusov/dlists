@@ -291,7 +291,7 @@ async def add_item(data: ListItemIn, session: AsyncSession, user: User) -> Respo
     await ensure_default_store(session, household)  # seeds the starting sections on first use
     if data.product_id is not None:
         product = await session.get(Product, data.product_id)
-        if product is None or product.household_id != household.id:
+        if product is None or product.household_id != household.id or product.deleted_at is not None:
             raise NotFoundException(detail="Product not found")
     else:
         assert data.text is not None

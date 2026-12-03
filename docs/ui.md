@@ -126,7 +126,9 @@ Opened from the catalog or from "Missing names" in Settings.
 4. **Other names (aliases):** chips plus "Add alias".
 5. *(1.1)* **Weight per piece**, in grams. **Do not build in 1.0.**
 6. **History:** when it was added and bought.
-7. "Save names" primary button.
+7. **Merge duplicate:** pick another product, then confirm in the page.
+8. **Delete product** (R13a): a secondary Delete button, then "Delete «…»?" with Yes / Cancel in the page (not `window.confirm`). Afterwards the catalog is shown.
+9. "Save names" primary button.
 
 ### Settings (`prototype/Settings.dc.html`): R10, R11, R26, R9
 

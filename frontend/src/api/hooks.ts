@@ -304,6 +304,19 @@ export function useUpdateProduct(id: number) {
   })
 }
 
+/** Drop product `id` from the catalog: hidden, off the open lists, history kept. */
+export function useDeleteProduct(id: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.deleteProduct(id),
+    onSuccess: () => {
+      qc.removeQueries({ queryKey: ['products', id] })
+      void qc.invalidateQueries({ queryKey: ['catalog'] })
+      void qc.invalidateQueries({ queryKey: ['list'] })
+    },
+  })
+}
+
 /** Fold product `id` into another one (the duplicate is deleted). */
 export function useMergeProduct(id: number) {
   const qc = useQueryClient()

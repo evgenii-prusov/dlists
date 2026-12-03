@@ -121,6 +121,9 @@ class Product(Base):
     section_id: Mapped[int | None] = mapped_column(ForeignKey("sections.id"))
     default_unit: Mapped[str | None] = mapped_column(String(8))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    # Deleted by hand (a typo, a test entry): hidden from the catalog and suggestions,
+    # but the row stays so old items and purchases keep their names.
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class ProductAlias(Base):

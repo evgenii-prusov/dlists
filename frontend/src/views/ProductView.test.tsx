@@ -41,6 +41,10 @@ function fakeApi(path: string) {
       patches.push(body)
       return json({ ...detail, names: { ...detail.names, ...(body.name_de ? { de: body.name_de } : {}) } })
     }
+    if (url.endsWith('/api/products/7') && method === 'DELETE') {
+      patches.push('DELETE')
+      return new Response(null, { status: 204 })
+    }
     if (url.includes('/api/list')) return json({ store_id: 1, groups: [] })
     return json({ detail: 'Not found' }, 404)
   })
@@ -95,5 +99,15 @@ describe('product page', () => {
     await waitFor(() => expect(patches).toContainEqual({ aliases_add: ['Vollmilch'] }))
     await userEvent.click(screen.getByRole('button', { name: 'Remove H-MILCH' }))
     await waitFor(() => expect(patches).toContainEqual({ aliases_remove: ['H-MILCH'] }))
+  })
+  it('deletes the product after asking, then shows the catalog', async () => {
+    const calls = fakeApi('/products/7')
+    await screen.findByRole('heading', { name: 'Молоко' })
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.getByText('Delete «Молоко»?')).toBeInTheDocument()
+    expect(calls).toEqual([])
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, delete' }))
+    await waitFor(() => expect(calls).toEqual(['DELETE']))
+    expect(await screen.findByRole('heading', { name: 'Catalog' })).toBeInTheDocument()
   })
 })

@@ -3,7 +3,15 @@ import { Link, useNavigate, useParams, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
 import type { ItemLanguage, ProductPatch } from '../api/types'
-import { useCatalog, useCurrentUser, useMergeProduct, useProduct, useSections, useUpdateProduct } from '../api/hooks'
+import {
+  useCatalog,
+  useCurrentUser,
+  useDeleteProduct,
+  useMergeProduct,
+  useProduct,
+  useSections,
+  useUpdateProduct,
+} from '../api/hooks'
 
 const LANGS: { code: ItemLanguage; label: string }[] = [
   { code: 'ru', label: 'Русский' },
@@ -23,12 +31,14 @@ export function ProductView() {
   const sections = useSections()
   const update = useUpdateProduct(id)
   const merge = useMergeProduct(id)
+  const remove = useDeleteProduct(id)
   const catalog = useCatalog()
   const navigate = useNavigate()
   const router = useRouter()
   const [mergeInto, setMergeInto] = useState<number | null>(null)
   // Asked in the page, not with window.confirm: in-app browsers on iOS answer "cancel" silently.
   const [confirmMerge, setConfirmMerge] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [names, setNames] = useState<Record<ItemLanguage, string> | null>(null)
   const [section, setSection] = useState<number | null>(null)
   const [alias, setAlias] = useState('')
@@ -100,6 +110,13 @@ export function ProductView() {
       setMergeInto(null)
       setConfirmMerge(false)
       await navigate({ to: '/products/$productId', params: { productId: String(kept.id) }, replace: true })
+    })
+  }
+
+  function deleteNow() {
+    run(async () => {
+      await remove.mutateAsync()
+      await navigate({ to: '/catalog', replace: true })
     })
   }
 
@@ -244,6 +261,26 @@ export function ProductView() {
           ) : null}
         </>
       ) : null}
+
+      <h2 className="field-label mt-6">{t('product.delete')}</h2>
+      <p className="mb-2 text-sm text-muted">{t('product.deleteIntro')}</p>
+      {confirmDelete ? (
+        <div className="card px-4 py-3" role="group" aria-label={t('product.delete')}>
+          <p className="text-sm">{t('product.deleteConfirm', { name: fallback })}</p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" className="btn btn-primary" disabled={remove.isPending} onClick={deleteNow}>
+              {t('product.deleteYes')}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => setConfirmDelete(false)}>
+              {t('product.deleteCancel')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="btn btn-secondary btn-inline" onClick={() => setConfirmDelete(true)}>
+          {t('product.deleteButton')}
+        </button>
+      )}
 
       {error ? (
         <p role="alert" className="mt-3 text-warn-text">
