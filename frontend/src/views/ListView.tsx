@@ -139,7 +139,11 @@ export function ListView() {
       />
       {count > 0 ? <p className="mt-3 text-muted">{t('list.count', { count })}</p> : null}
 
-      <form onSubmit={onAdd} className="relative mt-4 flex items-center gap-2">
+      <form
+        onSubmit={onAdd}
+        className="relative mt-4 flex items-center gap-2"
+        data-draft={text || link ? '' : undefined}
+      >
         <label htmlFor="add-item" className="sr-only">
           {t('list.addLabel')}
         </label>

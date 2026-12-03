@@ -106,7 +106,12 @@ export function ItemEditor({
 
   const id = (field: string) => `item-${item.id}-${field}`
   return (
-    <form onSubmit={onSave} className="space-y-3 px-4 pt-1 pb-4" aria-label={t('item.edit', { name: item.name })}>
+    <form
+      onSubmit={onSave}
+      className="space-y-3 px-4 pt-1 pb-4"
+      aria-label={t('item.edit', { name: item.name })}
+      data-draft=""
+    >
       <div className="flex gap-2">
         <div className="min-w-0 flex-1">
           <label htmlFor={id('quantity')} className="text-sm text-muted">

@@ -13,6 +13,9 @@ import { RouterProvider } from '@tanstack/react-router'
 import './index.css'
 import './i18n'
 import { queryClient, router } from './router'
+import { watchForUpdates } from './appUpdate'
+
+watchForUpdates()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

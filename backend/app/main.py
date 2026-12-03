@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import db
 from .auth import auth_router, session_auth, session_store
+from .caching import cache_headers
 from .catalog_api import catalog_handlers
 from .lists import add_item, get_list, list_handlers, remove_item, update_item
 from .models import Base, User
@@ -66,7 +67,8 @@ def create_app(frontend_dist: Path = FRONTEND_DIST) -> Litestar:
     def not_found_handler(request: Request, exc: NotFoundException) -> Response:
         """Serve the SPA entry point for client-side routes."""
         index = frontend_dist / "index.html"
-        if not request.url.path.startswith("/api") and index.is_file():
+        # A missing /assets file (an old page asking for a replaced bundle) is a real 404, not the app shell.
+        if not request.url.path.startswith(("/api", "/assets/")) and index.is_file():
             return Response(content=index.read_bytes(), media_type="text/html")
         return Response(
             content={"status_code": 404, "detail": exc.detail},
@@ -105,6 +107,7 @@ def create_app(frontend_dist: Path = FRONTEND_DIST) -> Litestar:
         stores={"sessions": session_store()},
         cors_config=CORSConfig(allow_origins=["http://localhost:5173"]),
         exception_handlers={NotFoundException: not_found_handler},
+        middleware=[cache_headers],
     )
 
 
