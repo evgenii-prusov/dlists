@@ -8,7 +8,7 @@ import { searchCatalog, type Suggestion } from '../search'
 import { formatQuantity, splitQuantity } from '../units'
 import { ListPicker } from '../components/ListPicker'
 import { useCurrentList } from '../currentList'
-import { ItemEditor, ItemLink, LinkIcon } from '../components/ItemExtras'
+import { ItemEditor, ItemLink, LinkIcon, TrashIcon } from '../components/ItemExtras'
 import { findLink } from '../links'
 
 function hostOf(url: string): string {
@@ -281,7 +281,7 @@ export function ListView() {
                       disabled={remove.isPending}
                       onClick={() => onRemove(item)}
                     >
-                      ×
+                      <TrashIcon />
                     </button>
                   </div>
                   {editing === item.id ? (
