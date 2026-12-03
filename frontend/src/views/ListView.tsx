@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ApiError } from '../api/client'
 import type { ItemLanguage, ListItem } from '../api/types'
@@ -234,7 +234,7 @@ export function ListView() {
         </p>
       ) : count === 0 ? (
         <p className="mt-8 text-muted">
-          {canPaste ? <Trans i18nKey="list.emptyWithLink" components={{ icon: <LinkIcon size={18} /> }} /> : t('list.empty')}
+          {t('list.empty')}
         </p>
       ) : (
         groups.map((group) => (

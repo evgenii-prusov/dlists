@@ -93,7 +93,7 @@ Top to bottom:
 6. Section cards in the default store's walking order, «Другое» last. Each row: name (item language), fallback tag when the name in that language is missing, quantity with units in the item language (R11), × to remove (R20).
 7. "Go shopping" primary button, then the menu.
 
-Empty state: "The list is empty. Type what you need, or copy a link in a shop and tap 🔗 in the box." (the link icon inline). While the list is empty, the item count and "Go shopping" are hidden.
+Empty state: "The list is empty. Type what you need, or paste a link." While the list is empty, the item count and "Go shopping" are hidden.
 
 ### Shopping (`prototype/Shopping.dc.html`): R23–R27
 

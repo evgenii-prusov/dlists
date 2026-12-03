@@ -51,7 +51,7 @@
     "alreadyOnList": "{{name}} steht schon auf der Liste",
     "removed": "{{name}} entfernt",
     "remove": "{{name}} entfernen",
-    "empty": "Die Liste ist leer. Schreib oben, was du brauchst.",
+    "empty": "Die Liste ist leer. Schreib, was du brauchst, oder füge einen Link ein.",
     "goShopping": "Einkaufen",
     "suggestions": "Vorschläge",
     "onList": "Schon auf der Liste",
@@ -65,8 +65,7 @@
     "linkNamePlaceholder": "Name für diesen Link",
     "dropLink": "Link entfernen",
     "noLinkCopied": "Im Kopierten ist kein Link",
-    "pasteBlocked": "Der Browser hat das Einfügen nicht erlaubt. Lange auf das Feld drücken und „Einsetzen“ wählen.",
-    "emptyWithLink": "Die Liste ist leer. Schreib, was du brauchst, oder kopiere einen Link im Shop und tippe im Feld auf <icon/>."
+    "pasteBlocked": "Der Browser hat das Einfügen nicht erlaubt. Lange auf das Feld drücken und „Einsetzen“ wählen."
   },
   "shop": {
     "tripStarted": "Einkauf gestartet {{time}}",
