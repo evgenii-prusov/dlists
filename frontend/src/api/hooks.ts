@@ -298,8 +298,10 @@ export function useUpdateProduct(id: number) {
     mutationFn: (payload: ProductPatch) => api.updateProduct(id, payload),
     onSuccess: (product) => {
       qc.setQueryData(['products', id], product)
-      void qc.invalidateQueries({ queryKey: ['catalog'] })
-      void qc.invalidateQueries({ queryKey: ['list'] })
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: ['catalog'] }),
+        qc.invalidateQueries({ queryKey: ['list'] }),
+      ])
     },
   })
 }

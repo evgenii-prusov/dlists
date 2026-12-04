@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
-import { useUpdateItem } from '../api/hooks'
-import type { ItemLanguage, ListItem, ShoppingList, Unit } from '../api/types'
+import { useUpdateItem, useUpdateProduct } from '../api/hooks'
+import type { ItemLanguage, ListItem, ProductPatch, ShoppingList, Unit } from '../api/types'
 import { unitLabel } from '../units'
 import { CameraIcon } from './Photo'
 
@@ -89,7 +89,7 @@ export function ItemLink({ item }: { item: ListItem }) {
   )
 }
 
-/** Edit an item's quantity, note, link and list (docs/ui.md "List", item editor). */
+/** Edit an item's name, quantity, note, link and list (docs/ui.md "List", item editor). */
 export function ItemEditor({
   item,
   language,
@@ -101,10 +101,12 @@ export function ItemEditor({
   language: ItemLanguage
   listId?: number
   lists?: ShoppingList[]
-  onDone: (movedTo?: ShoppingList) => void
+  onDone: (movedTo?: ShoppingList, name?: string) => void
 }) {
   const { t } = useTranslation()
   const update = useUpdateItem()
+  const updateProduct = useUpdateProduct(item.product_id)
+  const [name, setName] = useState(item.name)
   const [quantity, setQuantity] = useState(item.quantity === null ? '' : String(item.quantity))
   const [unit, setUnit] = useState<Unit>(item.unit ?? 'pcs')
   const [note, setNote] = useState(item.note ?? '')
@@ -115,27 +117,50 @@ export function ItemEditor({
   async function onSave(event: FormEvent) {
     event.preventDefault()
     setError(null)
+    const trimmedName = name.trim()
+    if (!trimmedName) {
+      setError(t('item.emptyName'))
+      return
+    }
     const amount = quantity.trim() ? Number(quantity.replace(',', '.')) : null
     if (amount !== null && !(amount > 0)) {
       setError(t('item.badQuantity'))
       return
     }
+    const effectiveUnit = amount === null ? null : unit
+    const trimmedNote = note.trim()
+    const trimmedUrl = withScheme(url.trim())
     const moved = targetListId !== undefined && targetListId !== listId
+    const renamed = trimmedName !== item.name.trim()
+    const itemChanged =
+      moved ||
+      amount !== item.quantity ||
+      effectiveUnit !== item.unit ||
+      trimmedNote !== (item.note ?? '') ||
+      trimmedUrl !== (item.url ?? '')
     try {
-      await update.mutateAsync({
-        id: item.id,
-        quantity: amount,
-        unit: amount === null ? null : unit,
-        note: note.trim(),
-        url: withScheme(url.trim()),
-        ...(moved ? { list_id: targetListId } : {}),
-      })
-      onDone(moved ? lists.find((l) => l.id === targetListId) : undefined)
+      if (renamed) {
+        const namePatch: ProductPatch = {}
+        namePatch[`name_${language}`] = trimmedName
+        await updateProduct.mutateAsync(namePatch)
+      }
+      if (itemChanged) {
+        await update.mutateAsync({
+          id: item.id,
+          quantity: amount,
+          unit: effectiveUnit,
+          note: trimmedNote,
+          url: trimmedUrl,
+          ...(moved ? { list_id: targetListId } : {}),
+        })
+      }
+      onDone(moved ? lists.find((l) => l.id === targetListId) : undefined, trimmedName)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('common.genericError'))
     }
   }
 
+  const saving = update.isPending || updateProduct.isPending
   const id = (field: string) => `item-${item.id}-${field}`
   return (
     <form
@@ -144,6 +169,18 @@ export function ItemEditor({
       aria-label={t('item.edit', { name: item.name })}
       data-draft=""
     >
+      <div>
+        <label htmlFor={id('name')} className="text-sm text-muted">
+          {t('item.name')}
+        </label>
+        <input
+          id={id('name')}
+          className="input w-full"
+          maxLength={200}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </div>
       <div className="flex gap-2">
         <div className="min-w-0 flex-1">
           <label htmlFor={id('quantity')} className="text-sm text-muted">
@@ -232,7 +269,7 @@ export function ItemEditor({
         </p>
       ) : null}
       <div className="flex gap-2">
-        <button type="submit" className="btn btn-primary flex-1" disabled={update.isPending}>
+        <button type="submit" className="btn btn-primary flex-1" disabled={saving}>
           {t('item.save')}
         </button>
         <button type="button" className="btn btn-secondary flex-1" onClick={() => onDone()}>

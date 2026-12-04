@@ -92,6 +92,36 @@ function fakeListApi(seed: ListItem[] = []) {
       Object.assign(item, JSON.parse(String(init?.body)))
       return json(item)
     }
+    const productPatch = url.match(/\/api\/products\/(\d+)$/)
+    if (productPatch && method === 'PATCH') {
+      const productId = Number(productPatch[1])
+      const body = JSON.parse(String(init?.body)) as Record<string, string | undefined>
+      const nextName = body[`name_${user.item_language}`]
+      if (nextName) {
+        const collision = items.find((i) => i.product_id !== productId && i.name === nextName)
+        if (collision) {
+          return json({ detail: `«${nextName}» already belongs to another product. Merge the two instead.` }, 409)
+        }
+        for (const item of items) {
+          if (item.product_id === productId) {
+            item.name = nextName
+            item.name_language = user.item_language
+            item.name_is_fallback = false
+          }
+        }
+      }
+      return json({
+        id: productId,
+        names: { ru: body.name_ru ?? null, de: body.name_de ?? null, en: body.name_en ?? null },
+        first_language: user.item_language,
+        section_id: 1,
+        photo_url: null,
+        aliases: [],
+        first_added_at: null,
+        times_bought: 0,
+        last_bought_at: null,
+      })
+    }
     const del = url.match(/\/api\/list\/items\/(\d+)$/)
     if (del && method === 'DELETE') {
       const index = items.findIndex((i) => i.id === Number(del[1]))
@@ -509,5 +539,171 @@ describe('links and notes (the Amazon list)', () => {
         body: JSON.stringify({ quantity: null, unit: null, note: 'black, size M', url: 'https://amazon.de/dp/B0X' }),
       }),
     )
+  })
+})
+
+describe('inline rename', () => {
+  it('renames an item inline and updates the row immediately on Save', async () => {
+    const api = fakeListApi([
+      {
+        id: 10,
+        product_id: 77,
+        name: 'Молко',
+        name_language: 'ru',
+        name_is_fallback: false,
+        quantity: null,
+        unit: null,
+        note: null,
+        url: null,
+        status: 'open',
+        added_by_id: 1,
+        added_at: new Date().toISOString(),
+        checked_at: null,
+        photo_url: null,
+      },
+    ])
+    renderList()
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Молко' }))
+    const editor = screen.getByRole('form', { name: 'Edit Молко' })
+    const nameInput = within(editor).getByLabelText('Name')
+    expect(nameInput).toHaveValue('Молко')
+    await userEvent.clear(nameInput)
+    await userEvent.type(nameInput, '  Молоко  ')
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('Молоко')).toBeInTheDocument()
+    expect(screen.queryByRole('form', { name: /Edit/ })).not.toBeInTheDocument()
+    expect(api).toHaveBeenCalledWith(
+      '/api/products/77',
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({ name_ru: 'Молоко' }),
+      }),
+    )
+    expect(api).not.toHaveBeenCalledWith('/api/list/items/10', expect.objectContaining({ method: 'PATCH' }))
+  })
+
+  it('sets only the viewer item language when renaming a fallback name, keeping other languages intact', async () => {
+    const api = fakeListApi([
+      {
+        id: 11,
+        product_id: 78,
+        name: 'Milch',
+        name_language: 'de',
+        name_is_fallback: true,
+        quantity: null,
+        unit: null,
+        note: null,
+        url: null,
+        status: 'open',
+        added_by_id: 1,
+        added_at: new Date().toISOString(),
+        checked_at: null,
+        photo_url: null,
+      },
+    ])
+    renderList()
+    expect(await screen.findByText('DE')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Milch' }))
+    const editor = screen.getByRole('form', { name: 'Edit Milch' })
+    const nameInput = within(editor).getByLabelText('Name')
+    await userEvent.clear(nameInput)
+    await userEvent.type(nameInput, 'Молоко')
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('Молоко')).toBeInTheDocument()
+    expect(screen.queryByText('DE')).not.toBeInTheDocument()
+    expect(api).toHaveBeenCalledWith(
+      '/api/products/78',
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({ name_ru: 'Молоко' }),
+      }),
+    )
+  })
+
+  it('rejects an empty name inline without calling the API', async () => {
+    const api = fakeListApi([
+      {
+        id: 12,
+        product_id: 79,
+        name: 'Сыр',
+        name_language: 'ru',
+        name_is_fallback: false,
+        quantity: null,
+        unit: null,
+        note: null,
+        url: null,
+        status: 'open',
+        added_by_id: 1,
+        added_at: new Date().toISOString(),
+        checked_at: null,
+        photo_url: null,
+      },
+    ])
+    renderList()
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Сыр' }))
+    const editor = screen.getByRole('form', { name: 'Edit Сыр' })
+    const nameInput = within(editor).getByLabelText('Name')
+    await userEvent.clear(nameInput)
+    await userEvent.type(nameInput, '   ')
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save' }))
+
+    expect(within(editor).getByRole('alert')).toHaveTextContent('Name cannot be empty')
+    expect(api).not.toHaveBeenCalledWith('/api/products/79', expect.objectContaining({ method: 'PATCH' }))
+    expect(api).not.toHaveBeenCalledWith('/api/list/items/12', expect.objectContaining({ method: 'PATCH' }))
+  })
+
+  it('surfaces a 409 alias-collision error inline and keeps the editor open', async () => {
+    const api = fakeListApi([
+      {
+        id: 13,
+        product_id: 80,
+        name: 'Хлеб',
+        name_language: 'ru',
+        name_is_fallback: false,
+        quantity: null,
+        unit: null,
+        note: null,
+        url: null,
+        status: 'open',
+        added_by_id: 1,
+        added_at: new Date().toISOString(),
+        checked_at: null,
+        photo_url: null,
+      },
+      {
+        id: 14,
+        product_id: 81,
+        name: 'Хлебушек',
+        name_language: 'ru',
+        name_is_fallback: false,
+        quantity: null,
+        unit: null,
+        note: null,
+        url: null,
+        status: 'open',
+        added_by_id: 1,
+        added_at: new Date().toISOString(),
+        checked_at: null,
+        photo_url: null,
+      },
+    ])
+    renderList()
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Хлебушек' }))
+    const editor = screen.getByRole('form', { name: 'Edit Хлебушек' })
+    const nameInput = within(editor).getByLabelText('Name')
+    await userEvent.clear(nameInput)
+    await userEvent.type(nameInput, 'Хлеб')
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save' }))
+
+    expect(await within(editor).findByRole('alert')).toHaveTextContent(
+      '«Хлеб» already belongs to another product. Merge the two instead.',
+    )
+    expect(within(editor).getByRole('link', { name: 'Product page: photo and names' })).toHaveAttribute(
+      'href',
+      '/products/81',
+    )
+    expect(api).not.toHaveBeenCalledWith('/api/list/items/14', expect.objectContaining({ method: 'PATCH' }))
   })
 })

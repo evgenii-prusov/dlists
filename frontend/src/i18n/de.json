@@ -212,6 +212,7 @@
   },
   "item": {
     "edit": "{{name}} bearbeiten",
+    "name": "Name",
     "quantity": "Menge",
     "unit": "Einheit",
     "note": "Notiz",
@@ -221,6 +222,7 @@
     "openLink": "Link zu {{name}} öffnen",
     "save": "Speichern",
     "cancel": "Abbrechen",
+    "emptyName": "Der Name darf nicht leer sein",
     "badQuantity": "Die Menge muss eine Zahl über 0 sein",
     "productPage": "Produktseite: Foto und Namen"
   },
