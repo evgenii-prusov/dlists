@@ -317,6 +317,22 @@ function fakeTwoLists() {
       items[body.list_id ?? 1].push(created)
       return json(created, 201)
     }
+    const patch = url.match(/\/api\/list\/items\/(\d+)$/)
+    if (patch && method === 'PATCH') {
+      const itemId = Number(patch[1])
+      const body = JSON.parse(String(init?.body))
+      for (const [listKey, listItems] of Object.entries(items)) {
+        const idx = listItems.findIndex((i) => i.id === itemId)
+        if (idx === -1) continue
+        const found = listItems[idx]
+        Object.assign(found, body)
+        if (body.list_id !== undefined && body.list_id !== Number(listKey)) {
+          listItems.splice(idx, 1)
+          items[body.list_id].push(found)
+        }
+        return json(found)
+      }
+    }
     return json({ detail: 'Not found' }, 404)
   })
 }
@@ -361,6 +377,30 @@ describe('several lists', () => {
       expect(within(picker).getByRole('button', { name: 'Baumarkt' })).toHaveAttribute('aria-pressed', 'true'),
     )
     expect(await screen.findByText(/^The list is empty\./)).toBeInTheDocument()
+  })
+
+  it('moves an item to another list from its inline editor', async () => {
+    const api = fakeTwoLists()
+    renderList()
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Хлеб' }))
+    const editor = screen.getByRole('form', { name: 'Edit Хлеб' })
+    await userEvent.selectOptions(within(editor).getByLabelText('List'), '2')
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Moved Хлеб → Онлайн')
+    expect(screen.queryByText('Хлеб')).not.toBeInTheDocument()
+    expect(api).toHaveBeenCalledWith(
+      '/api/list/items/1',
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({ quantity: null, unit: null, note: '', url: '', list_id: 2 }),
+      }),
+    )
+
+    const picker = screen.getByRole('group', { name: 'List' })
+    await userEvent.click(within(picker).getByRole('button', { name: 'Онлайн' }))
+    expect(await screen.findByText('Хлеб')).toBeInTheDocument()
+    expect(screen.getByText('Батарейки')).toBeInTheDocument()
   })
 })
 
@@ -460,6 +500,8 @@ describe('links and notes (the Amazon list)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Edit Чехол' }))
     // The product page (photo, names) is one tap away from the item (R13b).
     expect(screen.getByRole('link', { name: 'Product page: photo and names' })).toHaveAttribute('href', '/products/9')
+    // Only one list exists here, so the list selector is hidden.
+    expect(screen.queryByLabelText('List')).not.toBeInTheDocument()
     expect(api).toHaveBeenCalledWith(
       '/api/list/items/9',
       expect.objectContaining({

@@ -23,6 +23,7 @@ export type ItemLanguage = 'ru' | 'de' | 'en'
 export interface ListItem {
   id: number
   product_id: number
+  list_id?: number
   name: string
   name_language: ItemLanguage
   name_is_fallback: boolean
@@ -75,6 +76,7 @@ export interface ItemPatch {
   unit?: Unit | null
   note?: string | null
   url?: string | null
+  list_id?: number
 }
 
 export interface ShoppingTrip {

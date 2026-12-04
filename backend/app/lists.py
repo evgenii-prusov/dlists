@@ -41,6 +41,7 @@ def item_out(item: ListItem, product: Product, viewer: User) -> ListItemOut:
     return ListItemOut(
         id=item.id,
         product_id=item.product_id,
+        list_id=item.list_id,
         name=name,
         name_language=name_language,
         name_is_fallback=name_language != viewer.item_language,
@@ -354,17 +355,49 @@ async def _own_open_item(session: AsyncSession, user: User, item_id: int) -> Lis
 async def update_item(item_id: int, data: ListItemPatch, session: AsyncSession, user: User) -> ListItemOut:
     if data.unit is not msgspec.UNSET:
         _check_unit(data.unit)
+    if data.quantity is not msgspec.UNSET and data.quantity is not None and data.quantity <= 0:
+        raise ClientException(detail="Quantity must be more than 0")
+    note = clean_note(data.note) if data.note is not msgspec.UNSET else msgspec.UNSET
+    url = clean_url(data.url) if data.url is not msgspec.UNSET else msgspec.UNSET
+
     item = await _own_open_item(session, user, item_id)
-    if data.quantity is not msgspec.UNSET:
-        if data.quantity is not None and data.quantity <= 0:
-            raise ClientException(detail="Quantity must be more than 0")
-        item.quantity = data.quantity
-    if data.unit is not msgspec.UNSET:
-        item.unit = data.unit
-    if data.note is not msgspec.UNSET:
-        item.note = clean_note(data.note)
-    if data.url is not msgspec.UNSET:
-        item.url = clean_url(data.url)
+    target: ShoppingList | None = None
+    if data.list_id is not msgspec.UNSET and data.list_id != item.list_id:
+        target = await list_for(session, user, data.list_id)
+        if target.archived_at is not None:
+            raise ClientException(detail="This list is archived", status_code=409)
+
+    existing = await _open_item_for(session, target.id, item.product_id) if target is not None else None
+    if existing is not None:
+        # R19: the target list already has an open line for this product — merge into it, keep history.
+        eff_quantity = item.quantity if data.quantity is msgspec.UNSET else data.quantity
+        eff_unit = item.unit if data.unit is msgspec.UNSET else data.unit
+        eff_note = item.note if note is msgspec.UNSET else note
+        eff_url = item.url if url is msgspec.UNSET else url
+        if eff_quantity is not None:
+            existing.quantity = eff_quantity
+        if eff_unit is not None:
+            existing.unit = eff_unit
+        if eff_note is not None:
+            existing.note = eff_note
+        if eff_url is not None:
+            existing.url = eff_url
+        item.status = "removed"
+        item.removed_by_id = user.id
+        item.removed_at = _now()
+        item = existing
+    else:
+        if data.quantity is not msgspec.UNSET:
+            item.quantity = data.quantity
+        if data.unit is not msgspec.UNSET:
+            item.unit = data.unit
+        if note is not msgspec.UNSET:
+            item.note = note
+        if url is not msgspec.UNSET:
+            item.url = url
+        if target is not None:
+            item.list_id = target.id
+
     product = await session.get(Product, item.product_id)
     await session.commit()
     return item_out(item, product, user)
