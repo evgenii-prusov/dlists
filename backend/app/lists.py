@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .catalog import create_product, display_name, find_product_by_text, normalize, split_quantity
 from .models import UNITS, Household, ListItem, Product, Section, ShoppingList, StoreSection, User
+from .photos import photo_url
 from .schemas import (
     ListGroupOut,
     ListItemIn,
@@ -49,6 +50,7 @@ def item_out(item: ListItem, product: Product, viewer: User) -> ListItemOut:
         url=item.url,
         status=item.status,
         added_by_id=item.added_by_id,
+        photo_url=photo_url(product.photo),
         added_at=item.added_at.isoformat(),
         checked_at=item.checked_at.isoformat() if item.checked_at else None,
     )

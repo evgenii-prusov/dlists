@@ -162,6 +162,7 @@
   },
   "product": {
     "back": "← Catalog",
+    "backPrevious": "← Back",
     "addedIn": "Added in {{language}}",
     "names": "Names",
     "missing": "Missing",
@@ -218,6 +219,19 @@
     "openLink": "Open the link for {{name}}",
     "save": "Save",
     "cancel": "Cancel",
-    "badQuantity": "Quantity must be a number above 0"
+    "badQuantity": "Quantity must be a number above 0",
+    "productPage": "Product page: photo and names"
+  },
+  "photo": {
+    "title": "Photo",
+    "intro": "A photo of the exact pack helps when the name is not enough (which soap, which butter).",
+    "add": "Take or choose a photo",
+    "replace": "Replace photo",
+    "remove": "Remove photo",
+    "uploading": "Uploading…",
+    "show": "Show photo of {{name}}",
+    "alt": "Photo of {{name}}",
+    "viewer": "Photo of {{name}}",
+    "close": "Close"
   }
 }

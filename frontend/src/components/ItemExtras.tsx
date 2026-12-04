@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
 import { useUpdateItem } from '../api/hooks'
 import type { ItemLanguage, ListItem, Unit } from '../api/types'
 import { unitLabel } from '../units'
+import { CameraIcon } from './Photo'
 
 const UNITS: Unit[] = ['pcs', 'kg', 'g', 'l']
 
@@ -189,6 +191,15 @@ export function ItemEditor({
           onChange={(e) => setUrl(e.target.value)}
         />
       </div>
+      {/* The product page is where the photo and the names live; standing at the shelf, it is one tap away (R13b). */}
+      <Link
+        to="/products/$productId"
+        params={{ productId: String(item.product_id) }}
+        className="link inline-flex min-h-11 items-center gap-2 text-sm"
+      >
+        <CameraIcon size={18} />
+        {t('item.productPage')}
+      </Link>
       {error ? (
         <p role="alert" className="text-sm text-warn-text">
           {error}

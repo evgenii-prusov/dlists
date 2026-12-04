@@ -109,6 +109,11 @@ Every night at 03:30 UTC the `dlists-backup` systemd timer runs
    `backups/dlists/db_backups` with rclone (same `ocibackup` remote as dtasks).
    The bucket keeps deleted and overwritten objects for 30 days.
 
+4. Product photos (`/data/photos`) are copied out to `~/dlists-photo-stage` and
+   mirrored to `backups/dlists/photos`. Their files are named by hash and never
+   change or get deleted, so the mirror is the whole backup. Skipped while there
+   are none.
+
 Worst case, a restore loses up to one day of writes.
 
 ### Install or update the timer (VM, once)
@@ -146,7 +151,13 @@ snapshot are lost.
        -c "cp /in/dlists.20261201_033000.sqlite /data/dlists.sqlite && rm -f /data/dlists.sqlite-wal /data/dlists.sqlite-shm" && \
      docker compose start app'
    ```
-4. Check the health endpoint and log in.
+4. Photos are not in the snapshot. If `/data/photos` was lost too, copy them back:
+   ```sh
+   ssh oci 'rclone copy ocibackup:backups/dlists/photos ~/dlists-restore/photos && cd ~/dlists && \
+     docker compose run --rm -T --no-deps --entrypoint sh -v ~/dlists-restore/photos:/in:ro app \
+       -c "mkdir -p /data/photos && cp -n /in/* /data/photos/"'
+   ```
+5. Check the health endpoint and log in.
 
 ### Restore drill (done before real data; repeat after changes to the backup)
 

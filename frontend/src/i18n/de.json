@@ -162,6 +162,7 @@
   },
   "product": {
     "back": "← Katalog",
+    "backPrevious": "← Zurück",
     "addedIn": "Hinzugefügt auf {{language}}",
     "names": "Namen",
     "missing": "Fehlt",
@@ -218,6 +219,19 @@
     "openLink": "Link zu {{name}} öffnen",
     "save": "Speichern",
     "cancel": "Abbrechen",
-    "badQuantity": "Die Menge muss eine Zahl über 0 sein"
+    "badQuantity": "Die Menge muss eine Zahl über 0 sein",
+    "productPage": "Produktseite: Foto und Namen"
+  },
+  "photo": {
+    "title": "Foto",
+    "intro": "Ein Foto der genauen Packung hilft, wenn der Name nicht reicht (welche Seife, welche Butter).",
+    "add": "Foto aufnehmen oder wählen",
+    "replace": "Foto ersetzen",
+    "remove": "Foto entfernen",
+    "uploading": "Wird hochgeladen…",
+    "show": "Foto von {{name}} zeigen",
+    "alt": "Foto von {{name}}",
+    "viewer": "Foto von {{name}}",
+    "close": "Schließen"
   }
 }

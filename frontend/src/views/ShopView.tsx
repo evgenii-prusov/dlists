@@ -18,6 +18,7 @@ import { formatQuantity } from '../units'
 import { ListPicker } from '../components/ListPicker'
 import { useCurrentList } from '../currentList'
 import { ItemLink } from '../components/ItemExtras'
+import { CameraIcon, PhotoViewer } from '../components/Photo'
 
 /** Summary shown after a trip is saved (docs/ui.md "Shopping", step 5). */
 interface Saved {
@@ -47,6 +48,8 @@ export function ShopView() {
   const finish = useFinishTrip()
   const [saved, setSaved] = useState<Saved | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // The item whose product photo is open full screen (R13b).
+  const [viewing, setViewing] = useState<ListItem | null>(null)
 
   async function onAddStore(event: FormEvent) {
     event.preventDefault()
@@ -226,6 +229,16 @@ export function ShopView() {
                       ) : null}
                     </span>
                   </button>
+                  {item.photo_url ? (
+                    <button
+                      type="button"
+                      className="btn-icon is-accent"
+                      aria-label={t('photo.show', { name: item.name })}
+                      onClick={() => setViewing(item)}
+                    >
+                      <CameraIcon />
+                    </button>
+                  ) : null}
                   <ItemLink item={item} />
                 </li>
               ))}
@@ -291,6 +304,10 @@ export function ShopView() {
           </>
         )}
       </div>
+
+      {viewing?.photo_url ? (
+        <PhotoViewer url={viewing.photo_url} name={viewing.name} onClose={() => setViewing(null)} />
+      ) : null}
     </main>
   )
 }

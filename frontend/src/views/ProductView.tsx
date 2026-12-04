@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
@@ -9,9 +9,12 @@ import {
   useDeleteProduct,
   useMergeProduct,
   useProduct,
+  useProductPhoto,
   useSections,
   useUpdateProduct,
 } from '../api/hooks'
+import { PhotoViewer } from '../components/Photo'
+import { shrinkPhoto } from '../photo'
 
 const LANGS: { code: ItemLanguage; label: string }[] = [
   { code: 'ru', label: 'Русский' },
@@ -32,6 +35,8 @@ export function ProductView() {
   const update = useUpdateProduct(id)
   const merge = useMergeProduct(id)
   const remove = useDeleteProduct(id)
+  const photo = useProductPhoto(id)
+  const [viewing, setViewing] = useState(false)
   const catalog = useCatalog()
   const navigate = useNavigate()
   const router = useRouter()
@@ -120,15 +125,67 @@ export function ProductView() {
     })
   }
 
+  function onPhotoPicked(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = '' // picking the same file again still fires a change
+    if (!file) return
+    run(async () => {
+      // A picture the browser cannot draw (rare) goes up as it is; the server checks its type and size.
+      const image = await shrinkPhoto(file).catch(() => file)
+      await photo.set.mutateAsync(image)
+    })
+  }
+
   const addedIn = LANGS.find((l) => l.code === detail.first_language)?.label ?? detail.first_language
 
   return (
     <main className="page pt-10 pb-6">
-      <Link to="/catalog" className="link-back">
-        {t('product.back')}
-      </Link>
+      {/* Opened from a list item or the catalog: go back there. The Home Screen app has no back button. */}
+      {router.history.canGoBack() ? (
+        <button type="button" className="link-back" onClick={() => router.history.back()}>
+          {t('product.backPrevious')}
+        </button>
+      ) : (
+        <Link to="/catalog" className="link-back">
+          {t('product.back')}
+        </Link>
+      )}
       <h1 className="screen-title mt-2 [overflow-wrap:anywhere]">{fallback}</h1>
       <p className="mt-1 text-sm text-muted">{t('product.addedIn', { language: addedIn })}</p>
+
+      <h2 className="field-label mt-6">{t('photo.title')}</h2>
+      {detail.photo_url ? (
+        <button type="button" className="block w-full" aria-label={t('photo.show', { name: fallback })} onClick={() => setViewing(true)}>
+          <img src={detail.photo_url} alt={t('photo.alt', { name: fallback })} className="photo-preview" />
+        </button>
+      ) : (
+        <p className="mb-2 text-sm text-muted">{t('photo.intro')}</p>
+      )}
+      <div className="mt-3 flex gap-2">
+        <label className={`btn btn-secondary flex-1 ${photo.set.isPending ? 'opacity-60' : ''}`}>
+          {photo.set.isPending ? t('photo.uploading') : detail.photo_url ? t('photo.replace') : t('photo.add')}
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={photo.set.isPending}
+            onChange={onPhotoPicked}
+          />
+        </label>
+        {detail.photo_url ? (
+          <button
+            type="button"
+            className="btn btn-secondary flex-1"
+            disabled={photo.remove.isPending}
+            onClick={() => run(() => photo.remove.mutateAsync())}
+          >
+            {t('photo.remove')}
+          </button>
+        ) : null}
+      </div>
+      {viewing && detail.photo_url ? (
+        <PhotoViewer url={detail.photo_url} name={fallback} onClose={() => setViewing(false)} />
+      ) : null}
 
       <h2 className="field-label mt-6">{t('product.names')}</h2>
       <div className="card space-y-3 px-4 py-4">

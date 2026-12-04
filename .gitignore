@@ -22,6 +22,8 @@ dist/
 *.sqlite-wal
 *.db
 data/
+# Product photos of the dev and e2e databases (next to the .sqlite file)
+photos/
 
 # OS and editors
 .DS_Store
