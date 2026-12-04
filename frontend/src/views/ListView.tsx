@@ -295,9 +295,9 @@ export function ListView() {
                       language={language}
                       listId={data?.list_id ?? listId}
                       lists={lists}
-                      onDone={(movedTo) => {
+                      onDone={(movedTo, savedName) => {
                         setEditing(null)
-                        if (movedTo) setToast({ kind: 'moved', name: item.name, list: movedTo.name })
+                        if (movedTo) setToast({ kind: 'moved', name: savedName ?? item.name, list: movedTo.name })
                       }}
                     />
                   ) : null}

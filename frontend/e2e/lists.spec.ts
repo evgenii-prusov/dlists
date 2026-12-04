@@ -137,3 +137,48 @@ test('an item added to the wrong list can be moved to another list', async ({ pa
   await expect(row).toBeVisible();
   await expect(row).toContainText('2 m');
 });
+
+test('an item can be renamed inline from the List screen, with validation and collision errors', async ({ page }) => {
+  const stamp = Date.now();
+  await page.goto('/');
+  await page.waitForURL('**/welcome');
+  await page.getByLabel('Email').fill(`rename-${stamp}@example.com`);
+  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Invite code').fill(inviteCode);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+
+  const typo = `Mlik ${stamp}`;
+  const fixed = `Milk ${stamp}`;
+  const other = `Bread ${stamp}`;
+
+  await page.getByLabel('Add an item').fill(typo);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: typo })).toBeVisible();
+
+  await page.getByLabel('Add an item').fill(other);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: other })).toBeVisible();
+
+  // Open the inline editor: empty name is rejected inline; colliding name surfaces 409 inline.
+  await page.getByRole('button', { name: `Edit ${typo}` }).click();
+  const editor = page.getByRole('form', { name: `Edit ${typo}` });
+  const nameInput = editor.getByLabel('Name');
+  await nameInput.fill('   ');
+  await editor.getByRole('button', { name: 'Save' }).click();
+  await expect(editor.getByRole('alert')).toHaveText('Name cannot be empty');
+
+  await nameInput.fill(other);
+  await editor.getByRole('button', { name: 'Save' }).click();
+  await expect(editor.getByRole('alert')).toContainText('already belongs to another product');
+
+  // Fix the typo and save: the list updates immediately without leaving the screen.
+  await nameInput.fill(fixed);
+  await editor.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: fixed })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: typo })).toHaveCount(0);
+
+  // Reloading keeps the new name.
+  await page.reload();
+  await expect(page.getByRole('listitem').filter({ hasText: fixed })).toBeVisible();
+});

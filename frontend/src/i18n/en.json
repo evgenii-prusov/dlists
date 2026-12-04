@@ -212,6 +212,7 @@
   },
   "item": {
     "edit": "Edit {{name}}",
+    "name": "Name",
     "quantity": "Quantity",
     "unit": "Unit",
     "note": "Note",
@@ -221,6 +222,7 @@
     "openLink": "Open the link for {{name}}",
     "save": "Save",
     "cancel": "Cancel",
+    "emptyName": "Name cannot be empty",
     "badQuantity": "Quantity must be a number above 0",
     "productPage": "Product page: photo and names"
   },
