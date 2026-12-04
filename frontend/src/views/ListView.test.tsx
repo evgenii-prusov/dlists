@@ -81,6 +81,7 @@ function fakeListApi(seed: ListItem[] = []) {
         added_by_id: 1,
         added_at: new Date().toISOString(),
         checked_at: null,
+        photo_url: null,
       }
       items.push(created)
       return json(created, 201)
@@ -173,6 +174,7 @@ describe('list screen', () => {
         added_by_id: 1,
         added_at: new Date().toISOString(),
         checked_at: null,
+        photo_url: null,
       },
     ])
     renderList()
@@ -199,6 +201,7 @@ describe('list screen', () => {
         added_by_id: 1,
         added_at: new Date().toISOString(),
         checked_at: null,
+        photo_url: null,
       },
     ])
     renderList()
@@ -224,6 +227,7 @@ describe('list screen', () => {
         added_by_id: 1,
         added_at: new Date().toISOString(),
         checked_at: null,
+        photo_url: null,
       },
     ])
     renderList()
@@ -286,6 +290,7 @@ function fakeTwoLists() {
     added_by_id: 1,
     added_at: new Date().toISOString(),
     checked_at: null,
+    photo_url: null,
   })
   const items: Record<number, ListItem[]> = { 1: [item(1, 'Хлеб')], 2: [item(2, 'Батарейки')] }
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -443,6 +448,7 @@ describe('links and notes (the Amazon list)', () => {
         added_by_id: 1,
         added_at: new Date().toISOString(),
         checked_at: null,
+        photo_url: null,
       },
     ])
     renderList()
@@ -451,6 +457,9 @@ describe('links and notes (the Amazon list)', () => {
     await userEvent.type(screen.getByLabelText('Link'), 'amazon.de/dp/B0X')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('black, size M')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Чехол' }))
+    // The product page (photo, names) is one tap away from the item (R13b).
+    expect(screen.getByRole('link', { name: 'Product page: photo and names' })).toHaveAttribute('href', '/products/9')
     expect(api).toHaveBeenCalledWith(
       '/api/list/items/9',
       expect.objectContaining({

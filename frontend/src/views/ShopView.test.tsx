@@ -27,6 +27,7 @@ function item(id: number, name: string, status = 'open'): ListItem {
     added_by_id: 1,
     added_at: new Date().toISOString(),
     checked_at: status === 'checked' ? new Date().toISOString() : null,
+    photo_url: null,
   }
 }
 
@@ -128,6 +129,21 @@ describe('shopping view', () => {
     expect(screen.getByText(/1 item bought/)).toBeInTheDocument()
     expect(screen.getByText('1 unchecked item stays on the list')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See it in Trips' })).toHaveAttribute('href', '/trips')
+  })
+
+  it('shows a camera icon only on items with a photo, and opens the photo full screen', async () => {
+    const butter = { ...item(1, 'Масло'), photo_url: '/api/photos/abc.jpg' }
+    fakeShoppingApi([butter, item(2, 'Хлеб')])
+    renderShop()
+    await userEvent.click(await screen.findByRole('button', { name: 'Show photo of Масло' }))
+    expect(screen.queryByRole('button', { name: 'Show photo of Хлеб' })).not.toBeInTheDocument()
+
+    const viewer = screen.getByRole('dialog', { name: 'Photo of Масло' })
+    expect(within(viewer).getByRole('img')).toHaveAttribute('src', '/api/photos/abc.jpg')
+    // Looking at the photo does not check the item off.
+    expect(screen.getByRole('button', { name: 'Check off Масло' })).toBeInTheDocument()
+    await userEvent.click(within(viewer).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('puts a cart item back when tapped again', async () => {

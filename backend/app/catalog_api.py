@@ -18,7 +18,8 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .catalog import clean_text, normalize
-from .models import LANGUAGES, ListItem, Product, ProductAlias, Purchase, Section, User
+from .models import LANGUAGES, ListItem, Product, ProductAlias, ProductPhoto, Purchase, Section, User
+from .photos import photo_url
 from .schemas import ProductMergeIn, ProductPatchIn
 
 PURCHASE_WINDOW_DAYS = 90  # R18: "bought 12×" counts purchases in the last 90 days
@@ -121,6 +122,7 @@ async def get_product(product_id: int, session: AsyncSession, user: User) -> dic
         "names": {"ru": product.name_ru, "de": product.name_de, "en": product.name_en},
         "first_language": product.first_language,
         "section_id": product.section_id,
+        "photo_url": photo_url(product.photo),
         "aliases": list(aliases),
         "first_added_at": first_added.isoformat() if first_added else None,
         "times_bought": purchases[0],
@@ -224,6 +226,19 @@ async def merge_product(
         target.section_id = source.section_id
     if target.default_unit is None:
         target.default_unit = source.default_unit
+    # The target keeps its own photo; without one it takes the duplicate's. Either way
+    # the duplicate's photo records move over, so none is lost when its row goes.
+    if target.photo is None:
+        target.photo = source.photo
+    elif source.photo is not None:
+        await session.execute(
+            update(ProductPhoto)
+            .where(ProductPhoto.product_id == source.id, ProductPhoto.removed_at.is_(None))
+            .values(removed_at=datetime.now(UTC), removed_by_id=user.id)
+        )
+    await session.execute(
+        update(ProductPhoto).where(ProductPhoto.product_id == source.id).values(product_id=target.id)
+    )
 
     # R19 holds per list: where both are open on the same list, the duplicate's line goes.
     target_open_lists = set(

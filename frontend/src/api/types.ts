@@ -34,6 +34,8 @@ export interface ListItem {
   added_by_id: number
   added_at: string
   checked_at: string | null
+  /** The product's photo (R13b), served by the API; null when it has none. */
+  photo_url: string | null
 }
 
 export interface ListGroup {
@@ -148,6 +150,7 @@ export interface ProductDetail {
   names: { ru: string | null; de: string | null; en: string | null }
   first_language: ItemLanguage
   section_id: number | null
+  photo_url: string | null
   aliases: string[]
   first_added_at: string | null
   times_bought: number

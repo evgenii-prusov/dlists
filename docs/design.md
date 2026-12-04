@@ -84,6 +84,8 @@ Both clients reach the same container through Caddy; the two AI services sit out
 
 **App updates.** The app is used from the iPhone Home Screen, which has no reload button and resumes the page from memory. The backend sends `Cache-Control: no-cache` for `index.html` and every non-API path, and `immutable` for the content-hashed `/assets/*` (a missing asset is a 404, never the app shell). Each time the app returns to the foreground it fetches `/` and compares the bundle name with its own; after a deploy it reloads itself, unless the add box holds text or a link, an item editor is open, or a field has focus. No service worker.
 
+**Product photos (R13b).** The phone draws the picked photo on a canvas at most 1600 px on the long side and uploads it as JPEG (~200–400 KB; this also turns HEIC into JPEG and applies the EXIF rotation). The server checks the first bytes (JPEG, PNG or WebP) and the size (5 MB), and writes the file to `/data/photos` in the `dlists-data` volume, named by its SHA-256. Photos are files, not rows in SQLite, so the nightly database snapshots stay small; the backup job mirrors the folder offsite on its own. Files are served only to a signed-in member of the household, with `Cache-Control: private, immutable`.
+
 **Accounts.** Reuse dtasks auth (email and password, invite code, sessions). My wife links Telegram once: the web app shows a one-time link `t.me/<bot>?start=<code>`, and the bot then stores her Telegram user id. The bot ignores every chat it does not know.
 
 **Secrets in `.env`:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `STT_API_KEY`, `LLM_API_KEY`, plus the dtasks ones. **Running cost:** the VM already exists; API calls are roughly $1–3 per month for two people.
@@ -99,7 +101,8 @@ The product catalog is the core: every way of naming a thing («молоко», 
 | `store` | id, name, is_default | EDEKA, Aldi, Lidl… |
 | `section` | id, name_ru, name_de, name_en | Shared across stores: «Овощи и фрукты», «Орехи», «Молочка и яйца», «Хлеб», «Чай, кофе, какао», «Другое»… |
 | `store_section` | store_id, section_id, position | The walking order of sections in one store |
-| `product` | id, name_ru, name_de, name_en (at least one), first_language, section_id (nullable), default_unit, piece_weight_g (nullable), weight_source (user/ai/receipt), weight_samples, deleted_at (nullable) | One real-world product, with a display name in each language. Deleted by hand = `deleted_at` set: hidden, never erased (R13a) |
+| `product` | id, name_ru, name_de, name_en (at least one), first_language, section_id (nullable), default_unit, photo (nullable: the current photo file), piece_weight_g (nullable), weight_source (user/ai/receipt), weight_samples, deleted_at (nullable) | One real-world product, with a display name in each language. Deleted by hand = `deleted_at` set: hidden, never erased (R13a) |
+| `product_photo` | product_id, file (SHA-256 name), content_type, size_bytes, uploaded_by, uploaded_at, removed_by, removed_at | Every photo ever set for a product (R13b); `product.photo` names the current one. Files live in `/data/photos` and are never deleted |
 | `product_alias` | product_id, text, normalized, language (ru/de/en/receipt), source (user/ai/receipt) | Every other name for it; unique on `normalized` within the household |
 | `section_rule` | pattern (for example `молок*`, `kefir`), section_id, priority | Hand-written rules used when a product has no section yet |
 | `shopping_list` | id, name, position, store_id (nullable: the store it was last shopped in), archived_at (nullable) | A named list (groceries, online…). Archived, never deleted |
@@ -237,6 +240,8 @@ The web app and the bot use the same add, check and parse logic on the server; t
 | POST | `/api/products` | Create a product; the server picks its section |
 | PATCH | `/api/products/{id}` | Rename, change section, add or remove aliases |
 | DELETE | `/api/products/{id}` | Hide a product (R13a): sets `deleted_at`, marks its open items removed, drops its aliases |
+| PUT, DELETE | `/api/products/{id}/photo` | Set the product's photo (the body is the image: JPEG, PNG or WebP, at most 5 MB) or take it off (R13b) |
+| GET | `/api/photos/{sha256}.{ext}` | A photo of this household; its name is its hash, so it is cached for good |
 | GET | `/api/products/{id}/prices` | Price history, by store |
 | GET, POST, PATCH | `/api/lists` | Named lists, in order: create, rename, archive (409 while it has items or is the last one) |
 | GET | `/api/list?list_id=&store_id=` | One list's open and checked items (the first list by default), grouped in the section order of the given store, else the store the list was last shopped in, else the default store, with the bag weight (known total, count without weight, carry limit) |
@@ -274,7 +279,7 @@ The web app and the bot use the same add, check and parse logic on the server; t
 
 Releases ship in order, and each one is used for real shopping before the next starts. Release 1.0 is a plain web app with no AI and no Telegram, so we can drop Reminders as early as possible. Every timestamp and trip is recorded from 1.0, so the analysis that comes last works on real history.
 
-- **1.0 — Web app, no AI.** Repo from the dtasks skeleton, CI/CD, dlists.dev behind Caddy with HTTPS, backups. Login with invite, interface and item languages, catalog with names per language, sections and store order, keyword rules, shared named lists with autocomplete, shopping view, check-off, trips (Start shopping, Finish shopping, auto-close), Trips page, add to home screen. No Telegram, no voice, no images, no AI code. Done when we both shop at EDEKA from the web app for a week.
+- **1.0 — Web app, no AI.** Repo from the dtasks skeleton, CI/CD, dlists.dev behind Caddy with HTTPS, backups. Login with invite, interface and item languages, catalog with names per language, sections and store order, keyword rules, shared named lists with autocomplete, shopping view, check-off, trips (Start shopping, Finish shopping, auto-close), Trips page, add to home screen, product photos. No Telegram, no voice, no AI code. Done when we both shop at EDEKA from the web app for a week.
 - **1.1 — History and prices.** Prices at check-off, price chart, bag weight with a carry limit (weights per piece typed by hand), usually bought, due now, unplanned items added to a trip by hand, pasting a list split by rules.
 - **2.0 — Telegram, text only.** Account linking, the rule-based parser, confirmation with Undo, `/list`, `/undo`, `/usual`, `/lang`. Done when my wife adds items by text.
 - **3.0 — AI.** The two AI switches, voice, AI parsing, AI sections, AI translation, AI weight estimates. Done when a five-item voice note lands in under 10 seconds, and tests still pass with no keys set.

@@ -21,6 +21,7 @@ from .caching import cache_headers
 from .catalog_api import catalog_handlers
 from .lists import add_item, get_list, list_handlers, remove_item, update_item
 from .models import Base, User
+from .photos import photo_handlers
 from .schemas import HealthOut
 from .sections import section_handlers
 from .settings import settings_handlers
@@ -89,6 +90,7 @@ def create_app(frontend_dist: Path = FRONTEND_DIST) -> Litestar:
         *settings_handlers,
         *catalog_handlers,
         *stores_handlers,
+        *photo_handlers,
     ]
     if frontend_dist.is_dir():
         # The SPA shell and its assets load before anyone logs in. Unmatched paths

@@ -59,6 +59,7 @@ class ListItemOut(msgspec.Struct):
     url: str | None
     status: str
     added_by_id: int
+    photo_url: str | None
     added_at: str
     checked_at: str | None = None
 

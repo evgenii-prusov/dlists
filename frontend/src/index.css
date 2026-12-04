@@ -526,6 +526,11 @@ body {
 }
 
 .link-back {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
   color: var(--color-accent);
   font-size: 14px;
   font-weight: 600;
@@ -547,4 +552,40 @@ body {
 }
 .space-y-2 > * + * {
   margin-top: 8px;
+}
+
+/* ─── product photos (R13b): full-screen viewer and the product page preview ─── */
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-ink);
+  color: var(--color-white);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.photo-viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 20px;
+}
+.photo-viewer-bar .btn-icon {
+  color: var(--color-white);
+  font-size: 28px;
+}
+.photo-viewer-img {
+  min-height: 0;
+  flex: 1;
+  width: 100%;
+  object-fit: contain;
+}
+.photo-preview {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: var(--color-line-soft);
 }

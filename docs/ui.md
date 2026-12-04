@@ -67,7 +67,8 @@ Both fonts cover Latin, German and Cyrillic. Load from Google Fonts or self-host
 - **Bottom menu:** List · Shop · Trips · Settings, icon above label, active item in `accent`.
 - **Section card:** uppercase label row ("1. ОВОЩИ И ФРУКТЫ" with the count on the right), then a white card with rows split by `line-soft`. In the shopping view the label carries the walking-order number.
 - **Item row (list):** name, an optional language-fallback tag (`DE`), the note and quantity in `muted` ("black, size M · 2 pcs"), a link icon when the item has a link (R19a), and a 44 px remove button with a trash icon. Tapping the name opens an inline editor: quantity and unit, note, link, Save / Cancel. Remove is never a ×: next to an open editor a × reads as "close".
-- **Check row (shopping):** the whole row is one button: a 24 px empty circle, the name at 17 px and the quantity. Checked: a filled `accent` circle with a white tick, the name struck through in `checked-text`; the row moves to the "In the cart" group, newest first.
+- **Check row (shopping):** the whole row is one button: a 24 px empty circle, the name at 17 px and the quantity. A product with a photo gets a 44 px camera icon (Lucide "camera", `accent`) at the right edge, outside the check button; tapping it opens the photo viewer and checks nothing off (R13b).
+- **Photo viewer:** the photo over the whole screen on `ink`, the product name at the top left and a × close button at the top right; tapping anywhere or Escape closes it. Checked: a filled `accent` circle with a white tick, the name struck through in `checked-text`; the row moves to the "In the cart" group, newest first.
 - **Suggestion row (autocomplete):** name, its section underneath, and a tag on the right: "On the list" (neutral), "Bought 12×" or "In catalog" (positive). The last row is always "Add “…” as a new product".
 - **Tag:** small round label. Positive: `accent-dark` on `accent-soft`. Warning: `warn-text` on `warn-soft`. Neutral: `muted` on `line-soft`.
 - **Segmented control:** 3–4 equal options on a `line-soft` track; the selected one is white with a light shadow. Used for languages, trip auto-close and (1.1) carry limit.
@@ -117,18 +118,19 @@ Empty state: "The list is empty. Type what you need, or paste a link." While the
 
 Who checked off each item is stored (R29) but not shown per item.
 
-### Product (`prototype/Product.dc.html`): R12–R16
+### Product (`prototype/Product.dc.html`): R12–R16, R13b
 
 Opened from the catalog or from "Missing names" in Settings.
 1. Back link; the name in the viewer's item language (or its fallback) as the title; a line saying who added it, in which language, and why it shows the way it does.
-2. **Names:** one input per language (Русский, Deutsch, English), each tagged "Added in", "Set" or "Missing"; an empty field shows the placeholder "Missing · shown as “Leberkäse”".
-3. **Section:** a select. A change applies to the product for good (R16).
-4. **Other names (aliases):** chips plus "Add alias".
-5. *(1.1)* **Weight per piece**, in grams. **Do not build in 1.0.**
-6. **History:** when it was added and bought.
-7. **Merge duplicate:** pick another product, then confirm in the page.
-8. **Delete product** (R13a): a secondary Delete button, then "Delete «…»?" with Yes / Cancel in the page (not `window.confirm`). Afterwards the catalog is shown.
-9. "Save names" primary button.
+2. **Photo** (R13b): the current photo (tap to open it full screen) with "Replace photo" and "Remove photo", or a hint and "Take or choose a photo". The file picker offers the camera and the photo library; the photo is shrunk on the phone before upload.
+3. **Names:** one input per language (Русский, Deutsch, English), each tagged "Added in", "Set" or "Missing"; an empty field shows the placeholder "Missing · shown as “Leberkäse”".
+4. **Section:** a select. A change applies to the product for good (R16).
+5. **Other names (aliases):** chips plus "Add alias".
+6. *(1.1)* **Weight per piece**, in grams. **Do not build in 1.0.**
+7. **History:** when it was added and bought.
+8. **Merge duplicate:** pick another product, then confirm in the page.
+9. **Delete product** (R13a): a secondary Delete button, then "Delete «…»?" with Yes / Cancel in the page (not `window.confirm`). Afterwards the catalog is shown.
+10. "Save names" primary button.
 
 ### Settings (`prototype/Settings.dc.html`): R10, R11, R26, R9
 

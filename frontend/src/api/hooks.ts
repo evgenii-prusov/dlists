@@ -330,3 +330,16 @@ export function useMergeProduct(id: number) {
     },
   })
 }
+
+/** Set or remove product `id`'s photo (R13b); the list rows carry it too, so they refresh. */
+export function useProductPhoto(id: number) {
+  const qc = useQueryClient()
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ['products', id] })
+    void qc.invalidateQueries({ queryKey: ['list'] })
+  }
+  return {
+    set: useMutation({ mutationFn: (image: Blob) => api.setProductPhoto(id, image), onSuccess: refresh }),
+    remove: useMutation({ mutationFn: () => api.removeProductPhoto(id), onSuccess: refresh }),
+  }
+}

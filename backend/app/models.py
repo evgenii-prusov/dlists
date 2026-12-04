@@ -124,6 +124,29 @@ class Product(Base):
     # Deleted by hand (a typo, a test entry): hidden from the catalog and suggestions,
     # but the row stays so old items and purchases keep their names.
     deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    # The current photo's file name in the photo folder (R13b); None when there is none.
+    photo: Mapped[str | None] = mapped_column(String(80))
+
+
+class ProductPhoto(Base):
+    """Every photo ever uploaded for a product (R13b). Files are never deleted.
+
+    `removed_at` is set when a newer photo replaces this one or it is removed by hand;
+    the product's current photo is the one in `Product.photo`.
+    """
+
+    __tablename__ = "product_photos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    household_id: Mapped[int] = mapped_column(ForeignKey("households.id"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
+    file: Mapped[str] = mapped_column(String(80), index=True)
+    content_type: Mapped[str] = mapped_column(String(32))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    uploaded_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    uploaded_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    removed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class ProductAlias(Base):

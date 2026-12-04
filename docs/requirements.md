@@ -24,7 +24,7 @@ Full design doc: [design.md](design.md)
 
 ## Release 1.0 — web app, no AI
 
-Simple and easy: shared lists in the browser, all infrastructure in place. No Telegram, no voice, no images, no AI code at all. Mobile first: the screens are specified in [ui.md](ui.md).
+Simple and easy: shared lists in the browser, all infrastructure in place. No Telegram, no voice, no AI code at all; the only pictures are product photos we take ourselves (R13b). Mobile first: the screens are specified in [ui.md](ui.md).
 
 ### Infrastructure
 - R1. Git repo `dlists` on GitHub, started from the dtasks skeleton (public, see Q1).
@@ -45,6 +45,7 @@ Simple and easy: shared lists in the browser, all infrastructure in place. No Te
 ### Catalog, sections and store order
 - R13. Every name for a product maps to one product (aliases).
 - R13a. A product added by mistake (a typo, a test entry) can be deleted from its page in Settings → Product catalog. It leaves the catalog, the suggestions and the open lists; it is hidden, not erased, so past trips keep it. Its names become free: typing one later creates a new product.
+- R13b. A product can have one photo, for when the name is not enough (which soap, which butter). It is taken or picked on the product page, shrunk on the phone before upload, and can be replaced or removed. On the Shopping screen, a row whose product has a photo shows a small camera icon; tapping it opens the photo full screen. Replaced and removed photos are kept, not erased. Photos are backed up nightly with the database.
 - R14. I define sections (vegetables and fruit, nuts, dairy and eggs, bread, tea/coffee/cocoa, other…) and their walking order per store.
 - R15. Section for a new product: its own saved section → my keyword rules → "Other". The answer is saved.
 - R16. Moving an item to another section overwrites the product's section for good.
