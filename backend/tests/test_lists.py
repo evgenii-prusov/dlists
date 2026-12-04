@@ -234,3 +234,97 @@ async def test_only_web_links_are_accepted(client: AsyncTestClient, bad: str) ->
     item = (await client.post("/api/list/items", json={"text": "Кабель"})).json()
     assert (await client.patch(f"/api/list/items/{item['id']}", json={"url": bad})).status_code == 400
     assert (await client.post("/api/list/items", json={"text": "Мыло", "url": bad})).status_code == 400
+
+
+# Moving an item between lists
+
+
+async def test_move_item_to_another_list_keeps_its_details(client: AsyncTestClient) -> None:
+    groceries = (await client.get("/api/lists")).json()[0]
+    online = (await client.post("/api/lists", json={"name": "Online"})).json()
+    link = "https://www.amazon.de/dp/B0EXAMPLE"
+    item = (
+        await client.post(
+            "/api/list/items",
+            json={"text": "Кабель", "quantity": 2, "unit": "pcs", "note": "2 m", "url": link},
+        )
+    ).json()
+    assert item["list_id"] == groceries["id"]
+
+    moved = await client.patch(
+        f"/api/list/items/{item['id']}", json={"list_id": online["id"], "note": "USB-C, 2 m"}
+    )
+    assert moved.status_code == 200
+    body = moved.json()
+    assert body["id"] == item["id"]
+    assert body["list_id"] == online["id"]
+    assert body["quantity"] == 2 and body["unit"] == "pcs"
+    assert body["note"] == "USB-C, 2 m" and body["url"] == link
+
+    assert flat(await client.get(f"/api/list?list_id={groceries['id']}")) == []
+    on_online = flat(await client.get(f"/api/list?list_id={online['id']}"))
+    assert [i["id"] for i in on_online] == [item["id"]]
+    counts = {sl["id"]: sl["open_items"] for sl in (await client.get("/api/lists")).json()}
+    assert counts == {groceries["id"]: 0, online["id"]: 1}
+
+
+async def test_moving_onto_a_list_that_already_has_the_product_merges_and_keeps_history(
+    client: AsyncTestClient, db
+) -> None:
+    from app.models import ListItem
+
+    groceries = (await client.get("/api/lists")).json()[0]
+    online = (await client.post("/api/lists", json={"name": "Online"})).json()
+    existing = (
+        await client.post(
+            "/api/list/items",
+            json={"text": "Молоко", "list_id": groceries["id"], "quantity": 2, "unit": "l"},
+        )
+    ).json()
+    mistake = (
+        await client.post(
+            "/api/list/items",
+            json={"text": "молоко", "list_id": online["id"], "note": "3,5%"},
+        )
+    ).json()
+
+    resp = await client.patch(
+        f"/api/list/items/{mistake['id']}",
+        json={"list_id": groceries["id"], "quantity": None, "unit": None, "note": "3,5%", "url": ""},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["id"] == existing["id"]
+    assert body["list_id"] == groceries["id"]
+    # Existing quantity stays because the moved line carried none; the note moved over.
+    assert body["quantity"] == 2 and body["unit"] == "l" and body["note"] == "3,5%"
+    assert flat(await client.get(f"/api/list?list_id={online['id']}")) == []
+    assert [i["id"] for i in flat(await client.get(f"/api/list?list_id={groceries['id']}"))] == [
+        existing["id"]
+    ]
+
+    async with db() as session:
+        old = await session.get(ListItem, mistake["id"])
+        assert old is not None and old.status == "removed" and old.removed_at is not None
+
+
+async def test_move_rejects_archived_unknown_and_non_open_items(client: AsyncTestClient) -> None:
+    groceries = (await client.get("/api/lists")).json()[0]
+    archived = (await client.post("/api/lists", json={"name": "Old"})).json()
+    await client.patch(f"/api/lists/{archived['id']}", json={"archived": True})
+    online = (await client.post("/api/lists", json={"name": "Online"})).json()
+
+    item = (await client.post("/api/list/items", json={"text": "Хлеб"})).json()
+    # Same list is a harmless no-op.
+    assert (
+        await client.patch(f"/api/list/items/{item['id']}", json={"list_id": groceries["id"]})
+    ).status_code == 200
+    assert (
+        await client.patch(f"/api/list/items/{item['id']}", json={"list_id": archived["id"]})
+    ).status_code == 409
+    assert (await client.patch(f"/api/list/items/{item['id']}", json={"list_id": 999})).status_code == 404
+
+    await client.post(f"/api/list/items/{item['id']}/check")
+    assert (
+        await client.patch(f"/api/list/items/{item['id']}", json={"list_id": online["id"]})
+    ).status_code == 409

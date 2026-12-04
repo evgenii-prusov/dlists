@@ -45,11 +45,13 @@ class ListItemPatch(msgspec.Struct):
     unit: str | None | msgspec.UnsetType = msgspec.UNSET
     note: str | None | msgspec.UnsetType = msgspec.UNSET
     url: str | None | msgspec.UnsetType = msgspec.UNSET
+    list_id: int | msgspec.UnsetType = msgspec.UNSET
 
 
 class ListItemOut(msgspec.Struct):
     id: int
     product_id: int
+    list_id: int
     name: str
     name_language: str
     name_is_fallback: bool

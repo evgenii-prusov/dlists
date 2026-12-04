@@ -247,7 +247,7 @@ The web app and the bot use the same add, check and parse logic on the server; t
 | GET | `/api/list?list_id=&store_id=` | One list's open and checked items (the first list by default), grouped in the section order of the given store, else the store the list was last shopped in, else the default store, with the bag weight (known total, count without weight, carry limit) |
 | POST | `/api/list/items` | Add an item to a list (`list_id`, the first list by default) by product id or by text; merges with an open item of the same product on that list |
 | POST | `/api/list/parse` | Free text to a preview of items, nothing saved (for pasting a list in the web app) |
-| PATCH | `/api/list/items/{id}` | Quantity, note, check or uncheck, price |
+| PATCH | `/api/list/items/{id}` | Quantity, note, link, or move to another list (`list_id`; merges into an existing open item on that list and marks the old row removed), check or uncheck, price |
 | POST | `/api/trips/{id}/finish` | Close the trip by hand; its checked items become bought and move into it |
 | POST | `/api/trips/start` | Start a trip in the chosen store now (optional); without it, the first check-off starts one |
 | GET, POST, PATCH | `/api/stores` | Stores |

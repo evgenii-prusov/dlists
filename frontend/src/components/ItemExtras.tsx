@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
 import { useUpdateItem } from '../api/hooks'
-import type { ItemLanguage, ListItem, Unit } from '../api/types'
+import type { ItemLanguage, ListItem, ShoppingList, Unit } from '../api/types'
 import { unitLabel } from '../units'
 import { CameraIcon } from './Photo'
 
@@ -89,15 +89,19 @@ export function ItemLink({ item }: { item: ListItem }) {
   )
 }
 
-/** Edit an item's quantity, note and link (docs/ui.md "List", item editor). */
+/** Edit an item's quantity, note, link and list (docs/ui.md "List", item editor). */
 export function ItemEditor({
   item,
   language,
+  listId,
+  lists = [],
   onDone,
 }: {
   item: ListItem
   language: ItemLanguage
-  onDone: () => void
+  listId?: number
+  lists?: ShoppingList[]
+  onDone: (movedTo?: ShoppingList) => void
 }) {
   const { t } = useTranslation()
   const update = useUpdateItem()
@@ -105,6 +109,7 @@ export function ItemEditor({
   const [unit, setUnit] = useState<Unit>(item.unit ?? 'pcs')
   const [note, setNote] = useState(item.note ?? '')
   const [url, setUrl] = useState(item.url ?? '')
+  const [targetListId, setTargetListId] = useState<number | undefined>(listId)
   const [error, setError] = useState<string | null>(null)
 
   async function onSave(event: FormEvent) {
@@ -115,6 +120,7 @@ export function ItemEditor({
       setError(t('item.badQuantity'))
       return
     }
+    const moved = targetListId !== undefined && targetListId !== listId
     try {
       await update.mutateAsync({
         id: item.id,
@@ -122,8 +128,9 @@ export function ItemEditor({
         unit: amount === null ? null : unit,
         note: note.trim(),
         url: withScheme(url.trim()),
+        ...(moved ? { list_id: targetListId } : {}),
       })
-      onDone()
+      onDone(moved ? lists.find((l) => l.id === targetListId) : undefined)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('common.genericError'))
     }
@@ -191,6 +198,25 @@ export function ItemEditor({
           onChange={(e) => setUrl(e.target.value)}
         />
       </div>
+      {lists.length > 1 && targetListId !== undefined ? (
+        <div>
+          <label htmlFor={id('list')} className="text-sm text-muted">
+            {t('item.list')}
+          </label>
+          <select
+            id={id('list')}
+            className="input w-full"
+            value={targetListId}
+            onChange={(e) => setTargetListId(Number(e.target.value))}
+          >
+            {lists.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
       {/* The product page is where the photo and the names live; standing at the shelf, it is one tap away (R13b). */}
       <Link
         to="/products/$productId"
@@ -209,7 +235,7 @@ export function ItemEditor({
         <button type="submit" className="btn btn-primary flex-1" disabled={update.isPending}>
           {t('item.save')}
         </button>
-        <button type="button" className="btn btn-secondary flex-1" onClick={onDone}>
+        <button type="button" className="btn btn-secondary flex-1" onClick={() => onDone()}>
           {t('item.cancel')}
         </button>
       </div>

@@ -96,3 +96,44 @@ test('a copied shop link is pasted onto the list as a named item with its link',
   await expect(page.getByText(`20000 mAh, black ${stamp}`)).toBeVisible();
   await expect(open).toHaveAttribute('href', link);
 });
+
+test('an item added to the wrong list can be moved to another list', async ({ page }) => {
+  const stamp = Date.now();
+  await page.goto('/');
+  await page.waitForURL('**/welcome');
+  await page.getByLabel('Email').fill(`move-${stamp}@example.com`);
+  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Invite code').fill(inviteCode);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+
+  const online = `Online ${stamp}`;
+  const cable = `HDMI ${stamp}`;
+  const picker = page.getByRole('group', { name: 'List', exact: true });
+
+  await picker.getByRole('button', { name: '+ List' }).click();
+  await page.getByLabel('New list name').fill(online);
+  await page.getByLabel('New list name').press('Enter');
+  await expect(picker.getByRole('button', { name: online })).toHaveAttribute('aria-pressed', 'true');
+
+  // Accidentally add the cable on the first list instead of Online.
+  await picker.getByRole('button').first().click();
+  await page.getByLabel('Add an item').fill(cable);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: cable })).toBeVisible();
+
+  // Move it to Online from its inline editor, keeping a note along the way.
+  await page.getByRole('button', { name: `Edit ${cable}` }).click();
+  const editor = page.getByRole('form', { name: `Edit ${cable}` });
+  await editor.getByLabel('Note').fill('2 m');
+  await editor.getByLabel('List').selectOption({ label: online });
+  await editor.getByRole('button', { name: 'Save' }).click();
+
+  await expect(page.getByRole('status')).toContainText(`Moved ${cable} → ${online}`);
+  await expect(page.getByRole('listitem').filter({ hasText: cable })).toHaveCount(0);
+
+  await picker.getByRole('button', { name: online }).click();
+  const row = page.getByRole('listitem').filter({ hasText: cable });
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('2 m');
+});

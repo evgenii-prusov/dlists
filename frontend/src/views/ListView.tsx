@@ -19,13 +19,16 @@ function hostOf(url: string): string {
   }
 }
 
-type Toast = { kind: 'added' | 'already' | 'removed'; name: string } | null
+type Toast =
+  | { kind: 'added' | 'already' | 'removed'; name: string }
+  | { kind: 'moved'; name: string; list: string }
+  | null
 
 /** The shared lists (docs/ui.md "List"): list chips, add box, items, remove by hand. */
 export function ListView() {
   const { t } = useTranslation()
   const { data: user } = useCurrentUser()
-  const { list } = useCurrentList()
+  const { list, lists } = useCurrentList()
   const listId = list?.id
   const { data, error, isPending } = useList(listId)
   const add = useAddItem()
@@ -135,6 +138,7 @@ export function ListView() {
         onChange={() => {
           setText('')
           setLink(null)
+          setEditing(null)
         }}
       />
       {count > 0 ? <p className="mt-3 text-muted">{t('list.count', { count })}</p> : null}
@@ -223,6 +227,7 @@ export function ListView() {
         <p role="status" className="toast mt-3">
           {toast.kind === 'added' && t('list.added', { name: toast.name })}
           {toast.kind === 'already' && t('list.alreadyOnList', { name: toast.name })}
+          {toast.kind === 'moved' && t('list.moved', { name: toast.name, list: toast.list })}
           {toast.kind === 'removed' && t('list.removed', { name: toast.name })}
         </p>
       ) : null}
@@ -285,7 +290,16 @@ export function ListView() {
                     </button>
                   </div>
                   {editing === item.id ? (
-                    <ItemEditor item={item} language={language} onDone={() => setEditing(null)} />
+                    <ItemEditor
+                      item={item}
+                      language={language}
+                      listId={data?.list_id ?? listId}
+                      lists={lists}
+                      onDone={(movedTo) => {
+                        setEditing(null)
+                        if (movedTo) setToast({ kind: 'moved', name: item.name, list: movedTo.name })
+                      }}
+                    />
                   ) : null}
                 </li>
               ))}
